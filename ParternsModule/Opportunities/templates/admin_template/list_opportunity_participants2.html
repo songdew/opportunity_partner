@@ -1,0 +1,1249 @@
+{% extends "admin_template/base.html" %}
+{% load static %}
+
+{% block extrahead %}
+{{ block.super }}
+    <!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script> -->
+    <style>
+        .custom-header {
+            padding: 0 0 1% 6.5%;
+            color: #222222B2;
+            font-size: 24px;
+            font-weight: 500;
+            margin-top: 2%;
+        }
+        .bg-red, .bg-red * {
+            background-color: #d9d9d9 !important;
+        }
+        .table tbody tr:nth-child(odd), .table tbody tr:nth-child(odd) * {
+            background-color: #E6EAFD;
+            align-content: center;
+        }
+        .table tbody tr:nth-child(even), .table tbody tr:nth-child(even) * {
+            background-color: #F3F3F3;
+            align-content: center;
+        }
+        .dropdown-content .contact-dropdown tbody tr:nth-child(even) *,
+        .dropdown-content .contact-dropdown tbody tr:nth-child(odd) * {
+            background-color: white !important;
+            align-content: center;
+        }
+        .form-check-input[type="radio"]:checked + label:before {
+            background: rgb(67, 67, 160);
+            border-color: darkblue;
+        }
+        .no-border {
+          border: none !important;
+        }
+        .card-body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .card-text, .text-muted {
+            font-size: 16px;
+            color: #B3B3B3 !important;
+        }
+        .card-title {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 24px;
+            font-weight: 500;
+            text-transform: capitalize;
+            color: #222222B2;
+        }
+        .row.no-gutters {
+            display: flex;
+            align-items: center;
+        }
+        .card-img-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+        .card-img {
+            height: 7rem;
+            width: 7rem;
+        }
+        button:disabled, a:disabled {
+            cursor: not-allowed;
+            pointer-events: all !important;
+        }
+
+        .dropbtn {
+          background-color: #4CAF50;
+          color: white;
+          padding: 0 10px 0 7px ;
+          font-size: 16px;
+          border: none;
+          cursor: pointer;
+        }
+        .dropdown {
+          position: relative;
+          display: inline-block;
+        }
+        .dropdown-content {
+          display: none;
+          position: absolute;
+          background-color: #ffffff !important;
+          min-width: 160px;
+          box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+          z-index: 1;
+          border-radius: 10px;
+          overflow: hidden;
+        }
+        .dropdown-content a {
+          color: black;
+          padding: 8px 3px;
+          text-decoration: none;
+          display: block;
+        }
+        .dropdown-content a:hover {background-color: #f1f1f1}
+        .dropdown:hover .dropdown-content {
+          display: block;
+        }
+        .copy-btn {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            width: 50px;
+            height: 25px;
+            color: #4A68F7;
+            background: #E6EAFD !important;
+            border: none;
+            font-weight: 400;
+            border-radius: 5px;
+        }
+        .copy-btn:active, .copy-btn:hover{
+            color: #0037FF !important;
+            font-weight: 600 !important;
+        }
+        .contact-dropdown {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .user-contact {
+            font-size: 14px;
+            font-weight: 300;
+            color: #2222228C;
+            padding: 5px;
+        }
+
+        table.contact-dropdown tbody tr td {
+            border: none !important;
+        }
+
+        #snackbar {
+          visibility: hidden;
+          min-width: 150px;
+          margin-left: -125px;
+          background-color: #333;
+          color: #fff;
+          text-align: center;
+          border-radius: 5px;
+          padding: 16px;
+          position: fixed;
+          z-index: 1;
+          left: 50%;
+          bottom: 30px;
+        }
+        #snackbar.show {
+          visibility: visible;
+          -webkit-animation: fadein 0.5s, fadeout 0.5s 2.5s;
+          animation: fadein 0.5s, fadeout 0.5s 2.5s;
+        }
+        #message-sent {
+          visibility: hidden;
+          min-width: 150px;
+          margin-left: -125px;
+          background-color: #333;
+          color: #fff;
+          text-align: center;
+          border-radius: 5px;
+          padding: 16px;
+          position: fixed;
+          z-index: 1;
+          left: 50%;
+          bottom: 30px;
+        }
+        #message-sent.show {
+          visibility: visible;
+          -webkit-animation: fadein 0.5s, fadeout 0.5s 2.5s;
+          animation: fadein 0.5s, fadeout 0.5s 2.5s;
+        }
+        #failed-message-sent {
+          visibility: hidden;
+          min-width: 150px;
+          margin-left: -125px;
+          background-color: #333;
+          color: #fff;
+          text-align: center;
+          border-radius: 5px;
+          padding: 16px;
+          position: fixed;
+          z-index: 1;
+          left: 50%;
+          bottom: 30px;
+        }
+        #failed-message-sent.show {
+          visibility: visible;
+          -webkit-animation: fadein 0.5s, fadeout 0.5s 2.5s;
+          animation: fadein 0.5s, fadeout 0.5s 2.5s;
+        }
+        @-webkit-keyframes fadein {
+          from {bottom: 0; opacity: 0;}
+          to {bottom: 30px; opacity: 1;}
+        }
+
+        @keyframes fadein {
+          from {bottom: 0; opacity: 0;}
+          to {bottom: 30px; opacity: 1;}
+        }
+
+        @-webkit-keyframes fadeout {
+          from {bottom: 30px; opacity: 1;}
+          to {bottom: 0; opacity: 0;}
+        }
+
+        @keyframes fadeout {
+          from {bottom: 30px; opacity: 1;}
+          to {bottom: 0; opacity: 0;}
+        }
+        .track-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .track-item {
+            display: flex;
+            justify-content: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .audio-control {
+            margin-right: 10px;
+        }
+
+        .checkbox-control {
+            display: flex;
+            align-items: center;
+        }
+        .video-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .video-item {
+            display: flex;
+            justify-content: space-between; /* Ensures equal spacing between the link and checkbox */
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .video-link {
+            flex-grow: 1; /* Allows the link to take up available space */
+            margin-right: 20px; /* Fixed spacing between link and checkbox */
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis; /* Handles overflow for long links */
+        }
+
+        .checkbox-control2 {
+            flex-shrink: 0; /* Prevents checkbox from shrinking */
+        }
+
+        .filter-box {
+            font-size: 16px;
+            font-weight: 300;
+            height: 32px;
+            padding: 5px 16px;
+            margin-right: 12px;
+            background: #E6EAFD;
+            color: #4A68F7 !important;
+            border: none;
+        }
+
+        .filter-box:hover {
+            color: #FEFDFD !important;
+        }
+
+        .active{
+            background-color: #4A68F7 !important;
+            color: #FEFDFD !important;
+        }
+
+        .table-column {
+            vertical-align: middle;
+            font-size: 16px;
+            font-weight: 400;
+            text-transform: capitalize
+        }
+
+        .table-rows {
+            color: #B3B3B3 !important;
+            font-size: 16px;
+            font-weight: 300;
+        }
+
+        div.popover {
+            width: 13%;
+        }
+
+        .modal-title {
+            text-transform: capitalize;
+        }
+
+        .cover-image {
+            height: 88px;
+            width: 88px;
+            border-radius: 4px;
+            /* margin-right: 10px; */
+        }
+
+        .blockquote-footer::before {
+            content: none;
+        }
+
+        figcaption {
+            color: #B3B3B3 !important;
+            margin-bottom: 0px !important;
+            margin-top: 0px !important;
+        }
+
+        .audio-image-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .video-container {
+            position: relative;
+            display: flex;
+        }
+
+        .play-button {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(255, 255, 255, 0.7) !important;
+            color: black;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            padding: 1px 0 0 3px;
+        }
+
+        .video-play-button {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(255, 255, 255, 0.7) !important;
+            color: black;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            padding: 1px 0 0 3px;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 88px;
+            height: 88px;
+            background-color: rgba(0, 0, 0, 0.17) !important;
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+
+        .audio-image-container:hover .overlay {
+            opacity: 1;  /* Show overlay on hover */
+        }
+
+        .play-button:hover {
+            background-color: rgba(255, 255, 255, 0.9);;
+        }
+
+        .play-button:focus {
+            outline: none;
+        }
+
+        .close-btn {
+            font-size: 16px;
+            background: #4A68F7 !important;
+            height: 33px;
+            width: 69px;
+            color: #FEFDFD;
+        }
+
+        .close-btn:hover {
+            color: #FEFDFD;
+        }
+
+        .award-btn {
+            font-size: 16px; 
+            height: 33px; 
+            width: 133px; 
+            background: #4A68F7 !important; 
+            color: #FFFFFF !important;
+        }
+
+        .award-given {
+            border: none;
+            font-size: 16px;
+            text-wrap: nowrap;
+            color: #0037FF !important;
+        }
+
+        .name-box {
+            margin-left: 10px;
+        }
+
+        .image-box {
+            position: relative;
+            height: 88px;
+            width: 88px;
+        }
+
+        .play-button-img {
+            height: 16px;
+            background: transparent !important;
+        }
+        .approved-badge {
+            display: flex;
+            color: #27AE60;
+            background: #27AE6033 !important;
+            width: 79px;
+            height: 29px;
+            justify-content: center;
+            align-items: center;
+            font-family: monospace;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        .live-badge {
+            width: 72px;
+            height: 29px;
+            padding-top: 2px;
+        }
+        .badge-with-date {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        .date-div {
+            width: 320px;
+        }
+
+        @media (max-width: 768px) {
+            .page-breadcrumb {
+                padding-left: 0.5% !important;
+            }
+            .card-img {
+                height: 6rem !important;
+                width: 6rem !important;
+            }
+            div.card {
+                margin-left: 3.5% !important;
+            }
+            .card-title {
+                font-size: 21px;
+                margin-bottom: 0;
+            }
+            .text-muted {
+                font-size: 12px;
+            }
+            .card-body {
+                padding-left: 0px !important;
+            }
+            .custom-header {
+                display: none;
+            }
+            .filter {
+                display: none;
+            }
+            .custom-header2{
+                padding-left: 0.5% !important;
+                color: #222222B2;
+                font-size: 21px;
+                font-weight: 500;
+                margin-top: 2%;
+                text-wrap: nowrap;
+            }
+            .filter2 {
+                display: flex;
+                justify-content: space-between;
+            }
+            .table {
+                width: 100% !important;
+            }
+            .table-column{
+                font-size: 12px;
+            }
+            .table-rows {
+                font-size: 11px;
+            }
+            .responsive-data {
+                display: none;
+            }
+            .cover-image, .overlay {
+                width: 44px;
+                height: 44px;
+            }
+            .play-button {
+                height: 15px;
+                width: 15px;
+                font-size: 10px;
+                padding: 1px 0 0 1px;
+            }
+            .video-play-button {
+                height: 18px;
+                width: 18px;
+                font-size: 15px;
+            }
+            .contact-info {
+                width: 15px;
+            }
+            .select-reject {
+                width: 15px !important;
+                height: 15px !important;
+            }
+            .award-btn {
+                font-size: 9px;
+                height: 23px;
+                width: 75px;
+            }
+            .award-given {
+                font-size: 9px;
+                text-wrap: wrap;
+                width: 50px !important;
+                height: auto !important;
+            }
+            .message-btn {
+                padding-left: 5px !important;
+            }
+            .message-img {
+                height: 10px;
+            }
+            .user-contact {
+                font-size: 10px;
+            }
+            .contact-icon {
+                height: 15px;
+                margin-bottom: 2px;
+            }
+            .copy-btn {
+                font-size: 10px;
+                width: 40px;
+                height: 23px;
+            }
+            .image-box {
+                height: 44px !important;
+                width: 44px !important;
+            }
+            .play-button-img {
+                height: 8px;
+            }
+            .trimmed-username {
+                display: inline-block;
+                max-width: 40px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                vertical-align: middle;
+            }
+            .live-badge {
+                font-size: 12px;
+                width: 50px;
+                height: 25px;
+                padding-top: 0px;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .filter2 {
+                display: none;
+            }
+
+        }
+
+</style>
+{% endblock %}
+
+{% block content_title %}
+<nav aria-label="breadcrumb" class="page-breadcrumb" style=" padding: 0 0 1% 6.5%;">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'admin:index' %}" style="font-size: 16px; color: #b3b3b3;">Home</a></li>
+      <li class="breadcrumb-item" aria-current="page" style="font-size: 16px; color: #222222BF !important;">Participants</li>
+    </ol>
+  </nav>
+  </nav>
+{% endblock %}
+
+{% block content %}
+
+<div class="card mb-3 no-border" style="max-width: 540px; margin: 0 0 2% 6.5%;">
+    <div class="row no-gutters">
+          <div class="col-md-4 card-img-container" style="width: 23%;">
+              <img src="{{ opportunity.gallery.tile_image.url }}" class="card-img rounded-circle" alt="Open Opportunity">
+          </div>
+          <div class="col-md-8" style="padding-left: 0px;">
+              <div class="card-body" style="padding-left: 5px">
+                    <h5 class="card-title">{{ opportunity.title }}</h5>
+                    <div class="badge-with-date">
+                        <div>
+                            {% if opportunity.status is True and opportunity.is_published is True %}
+                                <div class="approved-badge live-badge" style="background-color: #B3B3B380 !important; color: #FEFDFD;">Live</div>
+                            {% elif opportunity.status is True and opportunity.is_published is False %}
+                                <div class="approved-badge live-badge" style="background-color: #B3B3B380 !important; color: #FEFDFD;">Open</div>
+                            {% elif opportunity.status is False %}
+                                <div class="approved-badge live-badge" style="background-color: #B3B3B380 !important; color: #FEFDFD;">Close</div>
+                            {% endif %}
+                        </div>
+                        <div class="date-div">
+                            <p class="card-text"><small class="text-muted">Accepting Submissions till <b style="font-weight: 700;"> {{ opportunity.last_date_application }}</b></small></p>
+                        </div>
+                    </div>
+              </div>
+          </div>
+    </div>
+</div>
+
+<h1 class="custom-header">List of Participants</h1>
+
+<div style="padding: 0 0 1.5% 6.5%;" class="filter">
+    <a href="{% url 'admin:Opportunities_opportunityapplied_changelist' %}?filter=all&oppor__id={{opportunity.id}}" class="btn btn-outline-primary filter-box {% if filter_value == 'all' %}active{% endif %}">All</a>
+    <a href="{% url 'admin:Opportunities_opportunityapplied_changelist' %}?filter=shortlisted&oppor__id={{opportunity.id}}" class="btn btn-outline-primary btn-sm filter-box {% if filter_value == 'shortlisted' %}active{% endif %}">Shortlisted</a>
+    <a href="{% url 'admin:Opportunities_opportunityapplied_changelist' %}?filter=rejected&oppor__id={{opportunity.id}}" class="btn btn-outline-primary btn-sm filter-box {% if filter_value == 'rejected' %}active{% endif %}">Rejected</a>
+    <a href="{% url 'admin:Opportunities_opportunityapplied_changelist' %}?filter=winner&oppor__id={{opportunity.id}}" class="btn btn-outline-primary btn-sm filter-box {% if filter_value == 'winner' %}active{% endif %}">Winners</a>
+    <a href="{% url 'admin:Opportunities_opportunityapplied_changelist' %}?filter=undecided&oppor__id={{opportunity.id}}" class="btn btn-outline-primary btn-sm filter-box {% if filter_value == 'undecided' %}active{% endif %}">Undecided</a>
+</div>
+
+<div class="filter2">
+    <div><h1 class="custom-header2">List of Participants</h1></div>
+    <div style="display: flex; align-items: center;">
+        <div style="margin-right: 2%; font-size: 10px; text-wrap: nowrap; color: #b3b3b3;">
+            Filter by:
+        </div>
+        <div>
+            <select id="filterSelect" class="form-select form-select-sm" aria-label=".form-select-sm example" style="font-size: 10px; width: auto; height: 22px; margin-bottom: 2px;" onchange="applyFilter()">
+                <option value="all" {% if filter_value == 'all' %}selected{% endif %}>All</option>
+                <option value="shortlisted" {% if filter_value == 'shortlisted' %}selected{% endif %}>Shortlisted</option>
+                <option value="rejected" {% if filter_value == 'rejected' %}selected{% endif %}>Rejected</option>
+                <option value="winner" {% if filter_value == 'winner' %}selected{% endif %}>Winners</option>
+                <option value="undecided" {% if filter_value == 'undecided' %}selected{% endif %}>Undecided</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<table class="table" style="width: 87%;" align="center">
+    <thead class="thead-dark">
+        <tr class="bg-red" style="height: 48px;">
+            <th scope="col" class="table-column" style="width: 6.5%;">S.No.</th>
+            {% if media is not None %}
+                <th scope="col" class="table-column" style="width: 40%;">Song Name</th>
+            {% else %}
+                <th scope="col" class="table-column">Username</th>
+            {% endif %}
+            <th scope="col" style="width: 17.5%;" class="table-column responsive-data">Date</th>
+{#            {% if media is not None %}#}
+{#                <th scope="col" style="width: 28%" class="table-column">{{ media }}</th>#}
+{#            {% endif %}#}
+            <th scope="col" style="text-wrap: nowrap;" class="table-column">Like it?</th>
+            <th scope="col" style="width: 20%;" class="table-column">Rewards</th>
+        </tr>
+    </thead>
+    {% if participants_with_media_list %}
+    <tbody>
+        {% for entry in participants_with_media_list %}
+            <tr>
+                <td  class="table-rows">{{ forloop.counter }}</td>
+                <td style="color: #222222BF !important;" class="table-rows">
+                    {% if media is None %}
+                        <div style="display: flex;">
+                            {% with entry.0.user.profile.first as profile %}
+                                {% if profile.profile_pic %}
+                                    <img src="{{ profile.profile_pic }}" alt="User Profile Pic" class="cover-image">
+                                {% else %}
+                                    <img src="https://orbit.songdew.com/sgmedia/filler/no-image.png" alt="User Cover" class="cover-image">
+                                {% endif %}    
+                            {% endwith %}
+                            <div class="name-box">
+                                {{ entry.0.user.username }}
+                                {% if entry.0.is_winner %}
+                                    <div class="dropdown">
+                                        <button class="dropbtn">
+                                            <img src="{% static 'Opportunities/contact-information.svg' %}" alt="User contact" class="contact-info">
+                                        </button>
+                                        <div class="dropdown-content">
+                                            <table class="contact-dropdown">
+                                                <tr>
+                                                    <td style="padding: 0 0 0 10px;">
+                                                        <img src="{% static 'Opportunities/mail.svg' %}" alt="Email Icon" class="contact-icon">
+                                                    </td>
+                                                    <td class="user-contact">
+                                                        <a>{{ entry.0.user.email }}</a>
+                                                    </td>
+                                                    <td>
+                                                        <button type="button" class="btn-outline-primary copy-btn" style="font-size: 12px; width: 50px; height: 25px; color: #0037FF; background: #E6EAFD !important; border: none;" onclick="copy_text('{{ entry.0.user.email }}')">Copy</button>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="padding: 0 0 0 10px;">
+                                                        <img src="{% static 'Opportunities/phone.svg' %}" alt="Phone Icon" class="contact-icon">
+                                                    </td>
+                                                    <td class="user-contact">
+                                                        <a>{{ entry.0.user.mobile }}</a>
+                                                    </td>
+                                                    <td>
+                                                        <button type="button" class="btn-outline-primary copy-btn" style="font-size: 12px; width: 50px; height: 25px; color: #0037FF; background: #E6EAFD !important; border: none;" onclick="copy_text('{{ entry.0.user.mobile }}')">Copy</button>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>    
+                    {% else %}
+                        <div style="display: flex;">
+                            {% if media == 'Track' %}
+                                <div class="audio-image-container">
+                                    <div class="image-box">
+                                        {% if entry.1.0.song_id.image %}
+                                            <img src="{{ entry.1.0.song_id.image.url|default:'https://orbit.songdew.com/sgmedia/filler/filler.jpg' }}" alt="Song Cover" class="cover-image">
+                                        {% else %}
+                                            <img src="https://orbit.songdew.com/sgmedia/filler/no-image.png" alt="Song Cover" class="cover-image">
+                                        {% endif %}
+                                        <div class="overlay"></div>
+                                        <button class="play-button" onclick="openAudioModal('{{ entry.1.0.song_id.song_file.url }}')">
+                                            <img src="{% static 'Opportunities/play.png' %}" class="play-button-img">
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="name-box">
+                                    <p style="margin-bottom: 0;">{{ entry.1.0.song_id.title }}</p>
+                                    <div style="display: flex;">
+                                        <figcaption class="blockquote-footer  trimmed-username">
+                                            {{ entry.0.user.username }}
+                                        </figcaption>
+                                        {% if entry.1.0.is_winning_entry %}
+                                            <div class="dropdown">
+                                                <button class="dropbtn">
+                                                    <img src="{% static 'Opportunities/contact-information.svg' %}" alt="User contact" class="contact-info">
+                                                </button>
+                                                <div class="dropdown-content">
+                                                    <table class="contact-dropdown">
+                                                        <tr>
+                                                            <td style="padding: 0 0 0 10px;">
+                                                                <img src="{% static 'Opportunities/mail.svg' %}" alt="Email Icon" class="contact-icon">
+                                                            </td>
+                                                            <td class="user-contact">
+                                                                <a>{{ entry.0.user.email }}</a>
+                                                            </td>
+                                                            <td>
+                                                                <button type="button" class="btn-outline-primary copy-btn" style="background-color: #E6EAFD !important;" onclick="copy_text('{{ entry.0.user.email }}')">Copy</button>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="padding: 0 0 0 10px;">
+                                                                <img src="{% static 'Opportunities/phone.svg' %}" alt="Phone Icon" class="contact-icon">
+                                                            </td>
+                                                            <td class="user-contact">
+                                                                <a>{{ entry.0.user.mobile }}</a>
+                                                            </td>
+                                                            <td>
+                                                                <button type="button" class="btn-outline-primary copy-btn" style="background-color: #E6EAFD !important;" onclick="copy_text('{{ entry.0.user.mobile }}')">Copy</button>
+                                                            </td>
+                                                        </tr>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        {% endif %}    
+                                    </div>
+                                </div>
+                            {% elif media == 'Video' %}
+                                <div class="video-container">
+                                    <div class="image-box">
+                                        {% if entry.2.1 %}
+                                            <img src="{{ entry.2.1|default:'https://orbit.songdew.com/sgmedia/filler/filler.jpg' }}" alt="Song Cover" class="cover-image">
+                                        {% else %}
+                                            <img src="https://orbit.songdew.com/sgmedia/filler/no-image.png" alt="Song Cover" class="cover-image">
+                                        {% endif %}
+                                        <div class="overlay"></div>
+                                        <button class="video-play-button" onclick="openYoutubeModal('{{ entry.2.0.video_id.youtube_video_id }}')">
+                                            <img src="{% static 'Opportunities/play.png' %}" class="play-button-img">
+                                        </button>
+                                    </div>    
+                                </div>
+                                <div class="name-box">
+                                    <p style="margin-bottom: 0;">{{ entry.2.0.video_id.title }}</p>
+                                    <div style="display: flex;">
+                                        <figcaption class="blockquote-footer trimmed-username">
+                                            {{ entry.0.user.username }}
+                                        </figcaption>
+                                        {% if entry.2.0.is_winning_entry %}
+                                            <div class="dropdown">
+                                                <button class="dropbtn">
+                                                    <img src="{% static 'Opportunities/contact-information.svg' %}" alt="User contact" class="contact-info">
+                                                </button>
+                                                <div class="dropdown-content">
+                                                    <table class="contact-dropdown">
+                                                        <tr>
+                                                            <td style="padding: 0 0 0 10px;">
+                                                                <img src="{% static 'Opportunities/mail.svg' %}" alt="Email Icon" class="contact-icon">
+                                                            </td>
+                                                            <td class="user-contact">
+                                                                <a>{{ entry.0.user.email }}</a>
+                                                            </td>
+                                                            <td>
+                                                                <button type="button" class="btn-outline-primary copy-btn" style="background: #E6EAFD !important;" onclick="copy_text('{{ entry.0.user.email }}')">Copy</button>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="padding: 0 0 0 10px;">
+                                                                <img src="{% static 'Opportunities/phone.svg' %}" alt="Phone Icon" class="contact-icon">
+                                                            </td>
+                                                            <td class="user-contact">
+                                                                <a>{{ entry.0.user.mobile }}</a>
+                                                            </td>
+                                                            <td>
+                                                                <button type="button" class="btn-outline-primary copy-btn" style="background: #E6EAFD !important;" onclick="copy_text('{{ entry.0.user.mobile }}')">Copy</button>
+                                                            </td>
+                                                        </tr>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        {% endif %}    
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </td>
+                <td class="table-rows responsive-data">{{ entry.0.created_date|date:"d-m-y" }}</td>
+                <td>
+                    <div style="display: flex; align-items: center">
+                        {% if media is None %}
+                            {% if entry.0.is_winner %}
+                                <img src="{% static 'Opportunities/like.svg' %}" class="select-reject" alt="Liked" title="Liked" style="width: 24px; height: 24px; cursor: not-allowed; pointer-events: all; opacity: 0.6;">
+                                <img src="{% static 'Opportunities/dislike_disable.svg' %}" class="select-reject" alt="Dislike" title="Dislike" style="width: 24px; height: 24px; margin-left: 10px; cursor: not-allowed; pointer-events: all; opacity: 0.6;">
+                            {% else %}
+                                {% if entry.0.is_shortlisted == True %}
+                                    <img src="{% static 'Opportunities/like.svg' %}" class="select-reject" alt="Liked" title="Liked" style="cursor: pointer; width: 24px; height: 24px;" onclick="submitSelection({{ entry.0.id }}, 'Accept', '{{ media }}')">
+                                    <img src="{% static 'Opportunities/dislike_disable.svg' %}" class="select-reject" alt="Dislike" title="Dislike" style="width: 24px; height: 24px; margin-left: 10px; cursor: pointer;" onclick="submitSelection({{ entry.0.id }}, 'Reject', '{{ media }}')">
+                                {% elif entry.0.is_shortlisted == None %}
+                                    <img src="{% static 'Opportunities/like_disable.svg' %}" class="select-reject" alt="Like" title="Like" style="width: 24px; height: 24px; cursor: pointer;"  onclick="submitSelection({{ entry.0.id }}, 'Accept', '{{ media }}')">
+                                    <img src="{% static 'Opportunities/dislike_disable.svg' %}" class="select-reject" alt="Dislike" title="Dislike" style="width: 24px; height: 24px; margin-left: 10px; cursor: pointer;"  onclick="submitSelection({{ entry.0.id }}, 'Reject', '{{ media }}')">
+                                {% else %}
+                                    <img src="{% static 'Opportunities/like_disable.svg' %}" class="select-reject" alt="Like" title="Like" style="width: 24px; height: 24px; cursor: pointer;" onclick="submitSelection({{ entry.0.id }}, 'Accept', '{{ media }}')">
+                                    <img src="{% static 'Opportunities/dislike.svg' %}" class="select-reject" alt="Disliked" title="Disliked" style="cursor: pointer; width: 24px; height: 24px; margin-left: 10px;" onclick="submitSelection({{ entry.0.id }}, 'Reject', '{{ media }}')">
+                                {% endif %}
+                            {% endif %}
+                        {% elif media == "Track" %}
+                            {% if entry.1.0.is_winning_entry %}
+                                <img src="{% static 'Opportunities/like.svg' %}" class="select-reject" alt="Liked" title="Liked" style="width: 24px; height: 24px; cursor: not-allowed; pointer-events: all; opacity: 0.6;">
+                                <img src="{% static 'Opportunities/dislike_disable.svg' %}" class="select-reject" alt="Dislike" title="Dislike" style="width: 24px; height: 24px; margin-left: 10px; cursor: not-allowed; pointer-events: all; opacity: 0.6;">
+                            {% else %}
+                                {% if entry.1.0.is_shortlisted == True %}
+                                    <img src="{% static 'Opportunities/like.svg' %}" class="select-reject" alt="Liked" title="Liked" style="cursor: pointer; width: 24px; height: 24px;" onclick="submitSelection({{ entry.1.0.id }}, 'Accept', '{{ media }}')">
+                                    <img src="{% static 'Opportunities/dislike_disable.svg' %}" class="select-reject" alt="Dislike" title="Dislike" style="width: 24px; height: 24px; margin-left: 10px; cursor: pointer;" onclick="submitSelection({{ entry.1.0.id }}, 'Reject', '{{ media }}')">
+                                {% elif entry.1.0.is_shortlisted == None %}
+                                    <img src="{% static 'Opportunities/like_disable.svg' %}" class="select-reject" alt="Like" title="Like" style="width: 24px; height: 24px; cursor: pointer;"  onclick="submitSelection({{ entry.1.0.id }}, 'Accept', '{{ media }}')">
+                                    <img src="{% static 'Opportunities/dislike_disable.svg' %}" class="select-reject" alt="Dislike" title="Dislike" style="width: 24px; height: 24px; margin-left: 10px; cursor: pointer;"  onclick="submitSelection({{ entry.1.0.id }}, 'Reject', '{{ media }}')">
+                                {% else %}
+                                    <img src="{% static 'Opportunities/like_disable.svg' %}" class="select-reject" alt="Like" title="Like" style="width: 24px; height: 24px; cursor: pointer;" onclick="submitSelection({{ entry.1.0.id }}, 'Accept', '{{ media }}')">
+                                    <img src="{% static 'Opportunities/dislike.svg' %}" class="select-reject" alt="Disliked" title="Disliked" style="cursor: pointer; width: 24px; height: 24px; margin-left: 10px;" onclick="submitSelection({{ entry.1.0.id }}, 'Reject', '{{ media }}')">
+                                {% endif %}
+                            {% endif %}
+                        {% elif media == "Video" %}
+                            {% if entry.2.0.is_winning_entry %}
+                                <img src="{% static 'Opportunities/like.svg' %}" class="select-reject" alt="Liked" title="Liked" style="width: 24px; height: 24px; cursor: not-allowed; pointer-events: all; opacity: 0.6;">
+                                <img src="{% static 'Opportunities/dislike_disable.svg' %}" class="select-reject" alt="Dislike" title="Dislike" style="width: 24px; height: 24px; margin-left: 10px; cursor: not-allowed; pointer-events: all; opacity: 0.6;">
+                            {% else %}
+                                {% if entry.2.0.is_shortlisted == True %}
+                                    <img src="{% static 'Opportunities/like.svg' %}" class="select-reject" alt="Liked" title="Liked" style="cursor: pointer; width: 24px; height: 24px;" onclick="submitSelection({{ entry.2.0.id }}, 'Accept', '{{ media }}')">
+                                    <img src="{% static 'Opportunities/dislike_disable.svg' %}" class="select-reject" alt="Dislike" title="Dislike" style="width: 24px; height: 24px; margin-left: 10px; cursor: pointer;" onclick="submitSelection({{ entry.2.0.id }}, 'Reject', '{{ media }}')">
+                                {% elif entry.2.0.is_shortlisted == None %}
+                                    <img src="{% static 'Opportunities/like_disable.svg' %}" class="select-reject" alt="Like" title="Like" style="width: 24px; height: 24px; cursor: pointer;"  onclick="submitSelection({{ entry.2.0.id }}, 'Accept', '{{ media }}')">
+                                    <img src="{% static 'Opportunities/dislike_disable.svg' %}" class="select-reject" alt="Dislike" title="Dislike" style="width: 24px; height: 24px; margin-left: 10px; cursor: pointer;"  onclick="submitSelection({{ entry.2.0.id }}, 'Reject', '{{ media }}')">
+                                {% else %}
+                                    <img src="{% static 'Opportunities/like_disable.svg' %}" class="select-reject" alt="Like" title="Like" style="width: 24px; height: 24px; cursor: pointer;" onclick="submitSelection({{ entry.2.0.id }}, 'Accept', '{{ media }}')">
+                                    <img src="{% static 'Opportunities/dislike.svg' %}" class="select-reject" alt="Disliked" title="Disliked" style="cursor: pointer; width: 24px; height: 24px; margin-left: 10px;" onclick="submitSelection({{ entry.2.0.id }}, 'Reject', '{{ media }}')">
+                                {% endif %}
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </td>
+                <td>
+                    {% if media is None %}
+                        {% if entry.0.is_shortlisted and not entry.0.is_winner %}
+                            <button type="button" class="btn btn-primary btn-sm award-btn"  data-bs-toggle="modal" data-bs-target="#exampleModal" onclick="extendAward({{ entry.0.id }})">Extend Award</button>
+                        {% elif entry.0.is_shortlisted == False or entry.0.is_shortlisted == None %}
+                            <button type="button" class="btn btn-outline-primary btn-sm award-btn" disabled>Extend Award</button>
+                        {% else %}
+                            <div style="display: inline-flex;">
+                                <div style="display: flex; justify-content: center; align-items: center;">    
+                                    <button type="button" class="btn btn-outline-primary btn-sm award-given" disabled>Award Extended</button>
+                                </div>    
+                                {% if not entry.0.is_winner_mail_sent %}
+                                    <button type="button" style="border: none; padding-left: 10px" class="message-btn" title="Send Message" data-bs-toggle="modal" data-bs-target="#messageModal" data-bs-whatever="{{ entry.0.user.email }}" onclick="displayMessageBox({{ entry.0.user.id }}, {{ entry.0.id }})"><img src="{% static 'Opportunities/message.svg' %}" alt="message" class="message-img"></button>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    {% elif media == "Track" %}
+                        {% if entry.1.0.is_shortlisted and not entry.1.0.is_winning_entry %}
+                            <button type="button" class="btn btn-primary btn-sm award-btn"  data-bs-toggle="modal" data-bs-target="#exampleModal" onclick="extendAward({{ entry.1.0.id }})">Extend Award</button>
+                        {% elif entry.1.0.is_shortlisted == False or entry.1.0.is_shortlisted == None %}
+                            <button type="button" class="btn btn-outline-primary btn-sm award-btn" disabled>Extend Award</button>
+                        {% else %}
+                            <div style="display: inline-flex;">
+                                <div style="display: flex; justify-content: center; align-items: center;">    
+                                    <button type="button" class="btn btn-outline-primary btn-sm award-given" disabled>Award Extended</button>
+                                </div>
+                                {% if not entry.0.is_winner_mail_sent %}
+                                    <button type="button" style="border: none; padding-left: 10px" class="message-btn" title="Send Message" data-bs-toggle="modal" data-bs-target="#messageModal" data-bs-whatever="{{ entry.0.user.email }}" onclick="displayMessageBox({{ entry.0.user.id }}, {{ entry.0.id }})"><img src="{% static 'Opportunities/message.svg' %}" alt="message" class="message-img"></button>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    {% elif media == "Video" %}
+                        {% if entry.2.0.is_shortlisted and not entry.2.0.is_winning_entry %}
+                            <button type="button" class="btn btn-primary btn-sm award-btn"  data-bs-toggle="modal" data-bs-target="#exampleModal" onclick="extendAward({{ entry.2.0.id }})">Extend Award</button>
+                        {% elif entry.2.0.is_shortlisted == False or entry.2.0.is_shortlisted == None %}
+                            <button type="button" class="btn btn-outline-primary btn-sm award-btn" disabled>Extend Award</button>
+                        {% else %}
+                            <div style="display: inline-flex;">
+                                <div style="display: flex; justify-content: center; align-items: center;">    
+                                    <button type="button" class="btn btn-outline-primary btn-sm award-given" disabled>Award Extended</button>
+                                </div>    
+                                {% if not entry.0.is_winner_mail_sent %}
+                                    <button type="button" style="border: none; padding-left: 10px" class="message-btn" title="Send Message" data-bs-toggle="modal" data-bs-target="#messageModal" data-bs-whatever="{{ entry.0.user.email }}" onclick="displayMessageBox({{ entry.0.user.id }}, {{ entry.0.id }})"><img src="{% static 'Opportunities/message.svg' %}" alt="message" class="message-img"></button>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    {% elif search_query_present and not participants %}
+        <tbody>
+            <tr>
+                <td colspan="9" class="text-center table-rows" style="padding: 2% 0 2% 0;">No records found!!</td>
+            </tr>
+        </tbody>
+    {% else %}
+        <tbody>
+            <tr>
+                <td colspan="9" class="text-center table-rows" style="padding: 2% 0 2% 0;">No participants yet!!</td>
+            </tr>
+        </tbody>
+    {% endif %}
+</table>
+
+<div class="modal fade" id="youtubeModal" tabindex="-1" aria-labelledby="youtubeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="youtubeModalLabel">Video Playback</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <iframe style="width: 100%;" height="400px" id="youtube" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-sm close-btn" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="audioModal" aria-modal="true" tabindex="-1" aria-labelledby="audioModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="audioModalLabel">Audio Playback</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" style="display: flex; align-items: center; justify-content: center;">
+                <audio id="audio-src" controls controlslist="nodownload" style="width: 500px;"></audio>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-sm close-btn" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel" style="text-transform: capitalize;">Extend Award Confirmation</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        Are you sure you want to extend the award?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm close-btn" data-bs-dismiss="modal">Close</button>
+        <button id="confirmationButton" type="button" class="btn btn-success btn-sm close-btn" data-bs-dismiss="modal" onclick="confirmExtendAward('{{ media }}')" style="background: #4A68F7 !important; border: none; width: 90px;">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="messageModal" tabindex="-1" aria-labelledby="messageModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="messageModalLabel">Your message</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form>
+          <div class="mb-3">
+            <label for="recipient-name" class="col-form-label">Recipient:</label>
+            <input type="text" class="form-control" id="recipient-name">
+          </div>
+          <div class="mb-3">
+            <label for="message-text" class="col-form-label">Message:</label>
+            <textarea class="form-control" id="message-text"></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm close-btn" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-sm btn-primary close-btn" onclick="sendMessage()" data-bs-dismiss="modal">Send message</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="snackbar">Text Copied...</div>
+<div id="message-sent">Message Sent Successfully...</div>
+<div id="failed-message-sent">Failed to send message...</div>
+
+<script>
+    let selectedParticipantId = null;
+    let winnerParticipantId = null;
+    let opportunityAppliedId = null;
+
+    var exampleModal = document.getElementById('messageModal')
+    exampleModal.addEventListener('show.bs.modal', function (event) {
+      var button = event.relatedTarget
+      var recipient = button.getAttribute('data-bs-whatever')
+      var modalTitle = exampleModal.querySelector('.modal-title')
+      var modalBodyInput = exampleModal.querySelector('.modal-body input')
+
+      modalTitle.textContent = 'Send Message'
+      modalBodyInput.value = recipient
+    })
+
+    let currentAudio = null;
+    let currentButton = null;
+
+    function toggleAudio(audioId) {
+        const audioElement = document.getElementById('audio-' + audioId);
+        const playButton = event.target; // Get the clicked button
+
+        if (currentAudio && currentAudio !== audioElement) {
+            currentAudio.pause();
+            if (currentButton) {
+                currentButton.innerHTML = '&#9658;';
+                currentButton.style.fontSize = '16px';
+                currentButton.style.padding = '1px 0 0 3px';
+            }
+        }
+
+        if (audioElement.paused) {
+            audioElement.play();
+            playButton.innerHTML = '&#10074;&#10074;'; 
+            playButton.style.fontSize = '11px';
+            playButton.style.padding = '0px 0 2px 0px';
+            currentAudio = audioElement;  
+            currentButton = playButton;   
+        } else {
+            audioElement.pause();
+            playButton.innerHTML = '&#9658;';
+            currentButton.style.fontSize = '16px';
+            currentButton.style.padding = '1px 0 0 3px';
+            currentAudio = null;
+            currentButton = null;
+        }
+    }
+
+    function applyFilter() {
+        const filterValue = document.getElementById("filterSelect").value;
+        const opportunityId = "{{ opportunity.id }}";
+        const url = `{% url 'admin:Opportunities_opportunityapplied_changelist' %}?filter=${filterValue}&oppor__id=${opportunityId}`;
+        window.location.href = url; 
+    }
+
+    function openYoutubeModal(youtube_id) {
+        const embedURL = `https://www.youtube.com/embed/${youtube_id}`;
+        console.log(embedURL)
+
+        const iframe_ = document.getElementById('youtube');
+        iframe_.src = embedURL;
+
+        const youtubeModal = new bootstrap.Modal(document.getElementById('youtubeModal'));
+        youtubeModal.show();
+
+        document.getElementById('youtubeModal').addEventListener('hidden.bs.modal', function () {
+            iframe_.src = '';
+        });
+    }
+
+    function openAudioModal(song_url) {
+        const audio_player = document.getElementById('audio-src');
+        audio_player.src = song_url
+
+        const audioModal = new bootstrap.Modal(document.getElementById('audioModal'));
+        audioModal.show();
+
+        document.getElementById('audioModal').addEventListener('hidden.bs.modal', function () {
+        audio_player.src = '';
+        });
+    }
+
+    function submitSelection(participantId, selection, media) {
+        console.log(participantId, selection, media)
+
+        const csrfToken = '{{ csrf_token }}';
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', `{% url 'update_opportunity_status' 0 %}`.replace('0', participantId));
+        xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+        xhr.setRequestHeader('X-CSRFToken', csrfToken);
+        xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState === XMLHttpRequest.DONE && xhr.status === 200) {
+                console.log('Selection saved successfully');
+                location.reload();
+            }
+        };
+        xhr.send(`selection=${selection}&media=${media}`);
+    }
+
+    function extendAward(participantId) {
+        selectedParticipantId = participantId;
+        {#document.getElementById('confirmationContainer').style.display = 'block';#}
+    }
+
+    function confirmExtendAward(media) {
+        if (selectedParticipantId === null) {
+            return;
+        }
+
+        const csrfToken = '{{ csrf_token }}';
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', `{% url 'set_winner_opportunity' %}`);
+        xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+        xhr.setRequestHeader('X-CSRFToken', csrfToken);
+        xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState === XMLHttpRequest.DONE) {
+                if (xhr.status === 200) {
+                    {#document.getElementById('confirmationContainer').style.display = 'none';#}
+                    location.reload();
+                } else {
+                    console.log('Failed to set winner');
+                }
+            }
+        };
+        xhr.send(`participant_id=${selectedParticipantId}&media=${media}`);
+    }
+
+    function copy_text(text) {
+        var tempTextarea = document.createElement("textarea");
+        tempTextarea.value = text;
+        document.body.appendChild(tempTextarea);
+
+        tempTextarea.select();
+        document.execCommand("copy");
+
+        document.body.removeChild(tempTextarea);
+
+        const x = document.getElementById("snackbar");
+        x.className = "show";
+        setTimeout(function(){ x.className = x.className.replace("show", ""); }, 3000);
+    }
+
+    function displayMessageBox(winner_participant_id, opportunity_applied_id) {
+        winnerParticipantId = winner_participant_id;
+        opportunityAppliedId = opportunity_applied_id;
+    }
+
+    function sendMessage() {
+        if (winnerParticipantId === null) {
+            return;
+        }
+        if (opportunityAppliedId === null) {
+            return;
+        }
+
+        let message = document.getElementById('message-text').value;
+        if (message === '') {
+            alert('Please enter a message');
+        }
+
+        const csrfToken = '{{ csrf_token }}';
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', `{% url 'send_message_to_winner' %}`);
+        xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+        xhr.setRequestHeader('X-CSRFToken', csrfToken);
+        xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+        {#document.getElementById('messageContainer').style.display = 'none';#}
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState === XMLHttpRequest.DONE) {
+                if (xhr.status === 200) {
+                    location.reload();
+                    alert("Message Sent!!")
+                }
+                // } else {
+                //     alert('Failed to send message');
+                // }
+            }
+        };
+        xhr.send(`participant_id=${winnerParticipantId}&opportunity_applied_id=${opportunityAppliedId}&message=${message}`);
+    }
+
+    function shortlist_song(id, media) {
+        console.log(id, media)
+        const csrfToken = '{{ csrf_token }}';
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', `{% url 'shortlist_song' %}`);
+        xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+        xhr.setRequestHeader('X-CSRFToken', csrfToken);
+        xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState === XMLHttpRequest.DONE && xhr.status === 200) {
+                location.reload();
+            }
+        };
+        xhr.send(`song_id=${id}&media=${media}`);
+    }
+</script>
+{% endblock %}

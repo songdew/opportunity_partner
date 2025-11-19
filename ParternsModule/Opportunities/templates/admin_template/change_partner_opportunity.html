@@ -1,0 +1,477 @@
+{% extends "admin_template/base.html" %}
+{% load i18n admin_urls static admin_modify %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <script type="text/javascript" src="{% url 'admin:jsi18n' %}"></script>
+    {{ media }}
+    <style>
+        body {
+            overflow-x: hidden;
+        }
+        .header-box {
+            background-color: #e6eafd;
+            {#height: 175px;#}
+            border-radius: 10px;
+            {#padding: 15px 0 0 15px;#}
+            font-size: small;
+            color: #4A68F7;
+            font-weight: 400;
+            margin: 0 0 0 10%;
+            word-spacing: 1px;
+            width: 70%;
+            padding: 15px 15px;
+        }
+        
+        #list-items {
+            display: flex;
+            gap: 40px;
+            padding: 0 0 0 24px;
+        }
+        
+        #p1 {
+            margin: 2% 0 0 10%;
+            font-size: 24px;
+            color: #222222B2;
+            font-weight: 500;
+        }
+        
+        #p2 {
+            margin: 1% 0 0 10%;
+            font-weight: 500;
+            color: #B3B3B3;
+            font-size: 16px;
+        }
+
+        ul#id_partner_domain {
+            display: grid !important;
+            grid-template-columns: auto auto auto auto !important;
+            {#column-gap: 40px !important;#}
+            width: 80%;
+        }
+
+        @media screen and (max-width:1024px) {
+            .header-box {
+                width: 80%;
+            }
+
+        }
+
+        @media screen and (max-width: 767px) {
+            .header-box {
+                width:100%
+            }
+
+        }
+
+        input[type="text"] {
+            width: 25rem;
+            font-size: 16px;
+            background-color: #FEFDFD;
+            border: 0.4px solid #B3B3B380;
+            color: #222222B2;
+        }
+
+        input[type="text"]:focus{
+            background-color: #FEFDFD;
+            border: 0.4px solid #B3B3B380;
+        } 
+
+        input[type="text"]:focus-visible{
+            background-color: #FEFDFD !important;
+            border: 0.4px solid #B3B3B380 !important;
+        } 
+
+        label {
+            color: #B3B3B3;
+            width: 100% !important;
+            font-size: 14px;
+            font-weight: 300 !important;
+        }
+
+        ul {
+            margin-left: 0 !important;
+        }
+        
+        label.required, .required label {
+            color: #B3B3B3;
+        }
+        
+        .form-row {
+            padding: 10px 0px;
+            border-bottom: none;
+        }
+
+        .btn:active {
+            background: #f9f9f9 !important;
+            box-shadow: inset -5px -5px 10px #ffffff, inset 4px 5px 10px rgba(216, 218, 225, 0.7) !important;
+            border-radius: 8px !important;
+        }
+
+        input[type="radio"]{
+            color: #FEFDFD;  /* Default text color */
+            border: 0.4px solid #B3B3B380;  /* Default border */
+            padding: 5px;  /* Optional: add some padding for better appearance */
+            border-radius: 4px;  /* Optional: rounded corners */
+            cursor: pointer;  /* Change the cursor to pointer */
+            display: inline-block;  /* Ensures label styling applies to the whole area */
+        }
+
+        /* State when the radio button is checked */
+        input[type="radio"]:checked{
+            accent-color: #0037FF;  /* Color when checked */
+            border: 0.4px solid #FEFDFD;  /* Border when checked */
+        }
+
+        @media (max-width: 768px) {
+            .header-box {
+                margin: 0 !important;
+            }
+
+            #p1 {
+                margin-left: 0;
+                font-size: 20px;
+            }
+
+            #p2 {
+                margin-left: 0;
+            }
+            
+            #content-main {
+                margin-left: 0 !important;
+            }
+
+            ul#id_partner_domain {
+                width: 100%;
+            }
+        }
+
+        @media (min-width: 769px) {
+        }
+
+    </style>
+{% endblock %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static "admin/css/forms.css" %}">
+{% endblock %}
+
+{% block coltype %}colM{% endblock %}
+
+{% block bodyclass %}
+    {{ block.super }} app-{{ opts.app_label }} model-{{ opts.model_name }} change-form
+{% endblock %}
+
+{% if not is_popup %}
+{% block breadcrumbs %}
+    <nav aria-label="breadcrumb" style="padding: 1.2% 0 0% 11.8%;">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'admin:index' %}" style="font-size: 16px !important; color: #b3b3b3 !important;">{% trans 'Home' %}</a></li>
+            <li class="breadcrumb-item" style="color: #212529bf; font-size: 16px;">Edit Opportunity</li>
+        </ol>
+    </nav>
+{% endblock %}
+{% endif %}
+
+{% block content_title %}
+    <h1 class="custom-header" style="padding: 0 0 2% 10%; font-weight: 1000">Edit an Opportunity</h1>
+{% endblock %}
+
+{% block content %}
+    <div class="header-box">
+        <p style="line-height: 24px; font-size: 14px; font-weight: 400;">
+            Songdew - the music business administrators enables artists to promote, distribute and monetize their music. Songdew is the
+            largest network of artist in India with over 70K artists using the platform.
+        </p>
+        
+        <p style="margin-bottom: 5px; font-size: 14px; font-weight: 400">
+            The unique Opportunity Module on Songdew can help you find the most talented artists/bands for your requirements regarding:
+            <ul id="list-items" style="margin-bottom: 5px">
+                <li style="list-style-type: disc">Live Performances</li>
+                <li style="list-style-type: disc">Live Performances</li>
+                <li style="list-style-type: disc">Live Performances</li>
+            </ul>
+            <ul id="list-items" style="gap: 40px">
+                <li style="list-style-type: disc">Music Production</li>
+                <li style="list-style-type: disc; margin-left: 8px;">Music Production</li>
+                <li style="list-style-type: disc; margin-left: 10px;">Music Production</li>
+            </ul>    
+        </p>
+    </div>
+    
+    <div>
+        <p id="p1">Tell us more about you and the Opportunity you want to host!</p>
+        <p id="p2">Let's Start By Knowing You Better</p>
+    </div>
+    
+    <div id="content-main" style="margin: 1% 0 0 10%">
+        <div class="step-header" style="display: none">
+            <div class="step active" data-step="1">Partner Details</div>
+            <div class="step" data-step="2">Opportunity Details</div>
+        </div>
+        <form {% if has_file_field %}enctype="multipart/form-data" {% endif %}action="{{ form_url }}" method="post" id="{{ opts.model_name }}_form" novalidate>
+            {% csrf_token %}
+            {% block form_top %}{% endblock %}
+            <div>
+                {% if is_popup %}<input type="hidden" name="{{ is_popup_var }}" value="1">{% endif %}
+                {% if to_field %}<input type="hidden" name="{{ to_field_var }}" value="{{ to_field }}">{% endif %}
+                {% if save_on_top %}{% block submit_buttons_top %}{% submit_row %}{% endblock %}{% endif %}
+                {% if errors %}
+                    <p class="errornote">
+                        {% if errors|length == 1 %}{% trans "Please correct the error below." %}{% else %}{% trans "Please correct the errors below." %}{% endif %}
+                    </p>
+                    {{ adminform.form.non_field_errors }}
+                {% endif %}
+    
+                <!-- Step 1 -->
+                <div class="step-content" data-step="1">
+                    {% block field_sets1 %}
+                        {% for fieldset in adminform %}
+                            {% if fieldset.name == 'Partner Details' %}
+                            <fieldset class="module aligned {{ fieldset.classes }}">
+                                {% if fieldset.description %}
+                                    <div class="description">{{ fieldset.description|safe }}</div>
+                                {% endif %}
+                                {% for line in fieldset %}
+                                    <div class="form-row{% if line.fields|length_is:'1' and line.errors %} errors{% endif %}{% if not line.has_visible_field %} hidden{% endif %}{% for field in line %}{% if field.field.name %} field-{{ field.field.name }}{% endif %}{% endfor %}">
+                                        {% if line.fields|length_is:'1' %}{{ line.errors }}{% endif %}
+                                        {% for field in line %}
+                                            <div {% if not line.fields|length_is:'1' %} class="fieldBox{% if field.field.name == 'venue' or field.field.name == 'city' %} hidden-field{% endif %} field-{{ field.field.name }}{% if not field.is_readonly and field.errors %} errors{% endif %}{% if field.field.is_hidden %} hidden{% endif %}"{% elif field.is_checkbox %} class="checkbox-row"{% endif %}>
+                                                {% if not line.fields|length_is:'1' and not field.is_readonly %}{{ field.errors }}{% endif %}
+                                                {% if field.is_checkbox %}
+                                                    {{ field.field }}{{ field.label_tag }}
+                                                {% else %}
+                                                    {{ field.label_tag }}
+                                                    {% if field.is_readonly %}
+                                                        <div class="readonly">{{ field.contents }}</div>
+                                                    {% else %}
+                                                        {{ field.field }}
+                                                        {% if field.field.name == 'tile_image' or field.field.name == 'contest_image_path' or field.field.name == 'image_path_1' or field.field.name == 'image_path_1' or field.field.name == 'image_path_1' %}
+                                                            {% if form.initial.field.field.name %}
+                                                                <img src="{{ form.initial.field.field.name.url }}" alt="{{ field.label }}"/>
+                                                            {% endif %}
+                                                        {% endif %}
+                                                    {% endif %}
+                                                {% endif %}
+                                                {% if field.field.help_text %}
+                                                    <div class="help">{{ field.field.help_text|safe }}</div>
+                                                {% endif %}
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                {% endfor %}
+                            </fieldset>
+                            {% endif %}
+                        {% endfor %}
+                    {% endblock %}
+                </div>
+    
+                <!-- Step 2 -->
+                <div class="step-content hidden" data-step="2">
+                    {% block field_sets2 %}
+                        {% for fieldset in adminform %}
+                            {% if fieldset.name == 'Opportunity Details' %}
+                                <fieldset class="module aligned {{ fieldset.classes }}">
+                                    {% if fieldset.description %}
+                                        <div class="description">{{ fieldset.description|safe }}</div>
+                                    {% endif %}
+                                    {% for line in fieldset %}
+                                        <div class="form-row{% if line.fields|length_is:'1' and line.errors %} errors{% endif %}{% if not line.has_visible_field %} hidden{% endif %}{% for field in line %}{% if field.field.name %} field-{{ field.field.name }}{% endif %}{% endfor %}">
+                                            {% if line.fields|length_is:'1' %}{{ line.errors }}{% endif %}
+                                            {% for field in line %}
+                                                <div {% if not line.fields|length_is:'1' %} class="fieldBox{% if field.field.name %} field-{{ field.field.name }}{% endif %}{% if not field.is_readonly and field.errors %} errors{% endif %}{% if field.field.is_hidden %} hidden{% endif %}"{% elif field.is_checkbox %} class="checkbox-row"{% endif %}>
+                                                    {% if not line.fields|length_is:'1' and not field.is_readonly %}{{ field.errors }}{% endif %}
+                                                    {% if field.is_checkbox %}
+                                                        {{ field.field }}{{ field.label_tag }}
+                                                    {% else %}
+                                                        {{ field.label_tag }}
+                                                        {% if field.is_readonly %}
+                                                            <div class="readonly">{{ field.contents }}</div>
+                                                        {% else %}
+                                                            {{ field.field }}
+                                                        {% endif %}
+                                                    {% endif %}
+                                                    {% if field.field.help_text %}
+                                                        <div class="help">{{ field.field.help_text|safe }}</div>
+                                                    {% endif %}
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    {% endfor %}
+                                </fieldset>
+                            {% endif %}
+                        {% endfor %}
+                    {% endblock %}
+                </div>
+            {% block inline_field_sets %}
+                {% for inline_admin_formset in inline_admin_formsets %}
+                    {% include inline_admin_formset.opts.template %}
+                {% endfor %}
+            {% endblock %}
+            {% block after_related_objects %}{% endblock %}
+            {% block submit_buttons_bottom %}
+                <div class="form-navigation">
+                    <button type="button" class="previous btn btn-dark" style="margin-right: 20px; background: white; border: white; font-weight: 500; font-size:20px; width: 109px; height: 52px; box-shadow: rgba(0, 0, 0, 0.25) 4px 4px 4px 2px; color: #4A68F7;">Previous</button>
+                    <button type="button" class="next btn btn-info" style="background: white; border: white; font-weight: 500; font-size:20px; width: 109px; height: 52px; box-shadow: rgba(0, 0, 0, 0.25) 4px 4px 4px 2px; color: #4A68F7">Next</button>
+                    <button type="submit" class="submit btn btn-success" style="background: white; border: white; font-weight: 500; font-size:20px; width: 109px; height: 52px; box-shadow: rgba(0, 0, 0, 0.25) 4px 4px 4px 2px; color: #4A68F7">Submit</button>
+                </div>
+            {% endblock %}
+            {% block admin_change_form_document_ready %}
+                <script type="text/javascript"
+                        id="django-admin-form-add-constants"
+                        src="{% static 'admin/js/change_form.js' %}"></script>
+                <script type="text/javascript"
+                        src="{% static 'admin/js/inlines.js' %}"></script>
+                {{ media }}
+                <script>
+                    function updateLabelColor() {
+                        const labels = document.querySelectorAll('label');
+                        labels.forEach(label => {
+                            label.style.color = '';
+                        });
+
+                        const selectedRadio = document.querySelector('input[name="partner_domain"]:checked');
+                        if (selectedRadio) {
+                            const selectedLabel = selectedRadio.parentElement;
+                            if (selectedLabel && selectedLabel.tagName === 'LABEL') {
+                                selectedLabel.style.color = '#222222B2'; 
+                            }
+                        }
+                    }
+
+
+                    const radios = document.querySelectorAll('input[name="partner_domain"]');
+                    radios.forEach(radio => {
+                        radio.addEventListener('change', updateLabelColor);
+                    });
+
+                    document.addEventListener("DOMContentLoaded", function() {
+                        const steps = document.querySelectorAll(".step");
+                        const stepContents = document.querySelectorAll(".step-content");
+                        const prevButton = document.querySelector(".previous");
+                        const nextButton = document.querySelector(".next");
+                        const submitButton = document.querySelector(".submit");
+                        let currentStep = 0;
+
+                        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                        const mobileRegex = /^[0-9]{10}$/;
+
+                        function showStep(step) {
+                            stepContents.forEach(content => content.classList.add("hidden"));
+                            stepContents[step].classList.remove("hidden");
+                            steps.forEach(s => s.classList.remove("active"));
+                            steps[step].classList.add("active");
+                            prevButton.style.display = step === 0 ? "none" : "inline-block";
+                            nextButton.style.display = step === steps.length - 1 ? "none" : "inline-block";
+                            submitButton.style.display = step === steps.length - 1 ? "inline-block" : "none";
+                        }
+
+                        function validatePage1() {
+                            const name = document.querySelector("[name='name']");
+                            const mobile = document.querySelector("[name='mobile']");
+                            const email = document.querySelector("[name='email']");
+                            const partnerDomain = document.querySelector("[name='partner_domain']:checked");
+                            const representeeName = document.querySelector("[name='representee_name']");
+
+                            let isValid = true;
+
+                            if (!name.value.trim()) {
+                                alert("Name is required.");
+                                isValid = false;
+                            } else if (!mobile.value.trim()) {
+                                alert("Mobile Number is required.");
+                                isValid = false;
+                            } else if (!email.value.trim()) {
+                                alert("Email is required.");
+                                isValid = false;
+                            } else if (!partnerDomain) {
+                                alert("You must select who you represent.");
+                                isValid = false;
+                            } else if (!representeeName.value.trim()) {
+                                alert("Name of the Representee is required.");
+                                isValid = false;
+                            }
+
+                            if (isValid && !emailRegex.test(email.value)) {
+                                alert("Please enter a valid email address.");
+                                isValid = false;
+                            }
+
+                            return isValid;
+                        }
+
+                        function validatePage2() {
+                            const oppTitle = document.querySelector("[name='opp_title']");
+                            const oppDescription = document.querySelector("[name='opp_description']");
+                            const typeOfArtistOrContentRequired = document.querySelector("[name='type_of_artist_or_content_required']");
+                            const rewards = document.querySelector("[name='rewards']");
+                            const numOfArtistsRequired = document.querySelector("[name='num_of_artists_required']");
+
+                            let isValid = true;
+
+                            if (!oppTitle.value.trim()) {
+                                alert("Opportunity Title is required.");
+                                isValid = false;
+                            } else if (!oppDescription.value.trim()) {
+                                alert("Opportunity Description is required.");
+                                isValid = false;
+                            } else if (!typeOfArtistOrContentRequired.value.trim()) {
+                                alert("Type of Artist / Content Required is required.");
+                                isValid = false;
+                            } else if (!rewards.value.trim()) {
+                                alert("Rewards are required.");
+                                isValid = false;
+                            } else if (!numOfArtistsRequired.value) {
+                                alert("Number of Artists Required is required.");
+                                isValid = false;
+                            } else if (isNaN(numOfArtistsRequired.value)) {
+                                alert("Please enter a valid number of artists required.");
+                                isValid = false;
+                            } else if (numOfArtistsRequired.value <= 1 || numOfArtistsRequired.value > 100000) {
+                                alert("Please enter a valid number of artists between 1 and 100000.");
+                                isValid = false;
+                            }
+
+                            return isValid;
+                        }
+
+                        steps.forEach((step, index) => {
+                            step.addEventListener("click", () => {
+                                currentStep = index;
+                                showStep(currentStep);
+                            });
+                        });
+
+                        prevButton.addEventListener("click", () => {
+                            if (currentStep > 0) {
+                                currentStep--;
+                                showStep(currentStep);
+                            }
+                        });
+
+                        nextButton.addEventListener("click", () => {
+                            if (currentStep === 0 && validatePage1()) {
+                                currentStep++;
+                                showStep(currentStep);
+                            }
+                        });
+
+                        submitButton.addEventListener("click", (e) => {
+                            if (currentStep === 1 && !validatePage2()) {
+                                e.preventDefault();
+                            }
+                        });
+
+                        showStep(currentStep);
+                    });
+
+                </script>
+
+            {% endblock %}
+            </div>
+        </form>        
+{% endblock %}
+
+
+

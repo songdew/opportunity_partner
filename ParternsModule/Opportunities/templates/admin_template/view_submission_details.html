@@ -1,0 +1,198 @@
+{% extends "admin_template/base.html" %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+    .custom-header {
+        font-size: 1.25rem;
+        padding: 0 0 2% 10%;
+    }
+    .custom-subheader {
+        font-size: 1.1rem;
+        padding: 0 0 0.5% 11%;
+    }
+    .custom-info {
+        padding: 0 0 0 15%;
+        font-size: 1rem;
+    }
+    .custom-cover {
+        height: 6rem;
+    }
+    .custom-audio {
+        height: 35px;
+    }
+    .custom-video {
+        height: 180px;
+    }
+    .custom-img {
+        height: 5rem;
+    }
+    .table tbody tr:nth-child(odd), .table tbody tr:nth-child(odd) * {
+        background-color: #e7eef0 !important;
+    }
+    .table tbody tr:nth-child(even), .table tbody tr:nth-child(even) * {
+        background-color: #f1f7f1;
+    }
+</style>
+{% endblock %}
+
+{% block content_title %}
+<nav aria-label="breadcrumb" style="padding: 0 0 1% 10%;">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'admin:index' %}">Home</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'view_opportunity_participants' submission.opportunity.id %}">Participants</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Submission Details</li>
+    </ol>
+  </nav>
+</nav>
+{% endblock %}
+
+{% block content %}
+<h1 class="custom-header">Submission Details</h1>
+<h2 class="custom-subheader">User Information</h2>
+<p class="custom-info"><span>Username: </span>{{ submission.user.username }}</p>
+<p class="custom-info"><span>Email: </span>{{ submission.user.email }}</p>
+<p class="custom-info"><span>Phone: </span>{{ submission.user.mobile }}</p>
+
+<h2 class="custom-subheader" style="padding-top: 2%;">Applied {{ media }}s</h2>
+
+<table class="table" style="width: 80%; margin-left: 12rem;" align="center">
+    <thead class="thead-dark">
+        <tr>
+            <th scope="col">S.No.</th>
+            <th scope="col">{{ media }} Name</th>
+            {% if media == 'Track' %}
+                <th scope="col">Cover Image</th>
+            {% endif %}
+            <th scope="col" style="width: 30%;">Submission</th>
+        </tr>
+    </thead>
+    {% if submission %}
+    <tbody>
+{#        {% for track in applied_tracks %}#}
+        <tr>
+            <th scope="row">{{ forloop.counter }}</th>
+            {% if media == 'Track' %}
+                <td>{{ submission.song_id.title }}</td>
+            {% elif media == 'Video' %}
+                <td>{{ submission.video_id.title }}</td>
+            {% endif %}
+            {% if media == 'Track' %}
+            <td>
+                <img class="custom-cover" src="{{ submission.song_id.image.url }}" alt="{{ submission.song_id.title }}">
+            </td>
+            {% endif %}    
+            <td>
+                {% if media == 'Track' %}
+                    <audio controls class="custom-audio">
+                        <source src="{{ submission.song_id.song_file.url }}" type="audio/mpeg">
+                        Your browser does not support the audio element.
+                    </audio>
+                {% elif media == 'Video' %}
+                    <a href="{{ submission.video_id.youtube_url }}" target="_blank">View Video</a>
+                {% endif %}    
+            </td>
+        </tr>
+{#        {% endfor %}#}
+    </tbody>
+    {% else %}
+    <tbody>
+        <tr>
+            <td colspan="4" class="text-center">No submission yet!!</td>
+        </tr>
+    </tbody>
+    {% endif %}
+</table>
+
+{#<!--    #}
+{#<h2 class="custom-subheader" style="padding-top: 2%;">Applied Videos</h2>#}
+{##}
+{#<table class="table" style="width: 80%; margin-left: 12rem;" align="center">#}
+{#    <thead class="thead-dark">#}
+{#        <tr>#}
+{#            <th scope="col">S.No.</th>#}
+{#            <th scope="col">Video Title</th>#}
+{#            <th scope="col">Cover Image</th>#}
+{#            <th scope="col"  style="width: 30%;">View</th>#}
+{#        </tr>#}
+{#    </thead>#}
+{#    {% if applied_videos %}#}
+{#    <tbody>#}
+{#        {% for video in applied_videos %}#}
+{#        <tr>#}
+{#            <th scope="row">{{ forloop.counter }}</th>#}
+{#            <td>{{ video.video_id.title }}</td>#}
+{#            <td>#}
+{#                <img class="custom-cover" src="{{ video.video_id.cover_pic.url }}" alt="{{ video.video_id.title }}">#}
+{#            </td>#}
+{#            <td>#}
+{#                <video controls class="custom-video" style="height: 7rem;">#}
+{#                    <source src="{{ video.video_id.video_file.url }}" type="video/mp4">#}
+{#                    Your browser does not support the video element.#}
+{#                </video>#}
+{#            </td>#}
+{#        </tr>#}
+{#        {% endfor %}#}
+{#    </tbody>#}
+{#    {% else %}#}
+{#    <tbody>#}
+{#        <tr>#}
+{#            <td colspan="4" class="text-center">No applied videos yet!!</td>#}
+{#        </tr>#}
+{#    </tbody>#}
+{#    {% endif %}#}
+{#</table>#}
+{#-->#}
+
+<h2 class="custom-subheader" style="padding-top: 2%; margin: 0;">Selection</h2>
+<div style="padding: 0 0 0 15%;">
+    <div>Shortlisted
+        {% if submission.is_shortlisted == True%}
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="selection_{{ submission.id }}" id="acceptCheckbox_{{ submission.id }}" value="Accept" onclick="submitSelection({{ submission.id }}, 'Accept', '{{ media }}')" checked>
+        </div>
+        {% else %}
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="selection_{{ submission.id }}" id="acceptCheckbox_{{ submission.id }}" value="Accept" onclick="submitSelection({{ submission.id }}, 'Accept', '{{ media }}')">
+        </div>
+        {% endif %}
+        Rejected
+        {% if submission.is_shortlisted == False %}
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="selection_{{ submission.id }}" id="rejectCheckbox_{{ submission.id }}" value="Reject" onclick="submitSelection({{ submission.id }}, 'Reject', '{{ media }}')" checked>
+        </div>
+        {% else %}
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="selection_{{ submission.id }}" id="rejectCheckbox_{{ submission.id }}" value="Reject" onclick="submitSelection({{ submission.id }}, 'Reject', '{{ media }}')">
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div style="padding: 3% 0 0 10%;">
+    <a href="{% url 'view_opportunity_participants' submission.opportunity.id %}">
+        <button type="button" class="btn btn-primary">Go Back</button>
+    </a>
+</div>
+
+<script>
+    let selectedParticipantId = null;
+
+    function submitSelection(participantId, selection, media) {
+        const csrfToken = '{{ csrf_token }}';
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', `{% url 'update_opportunity_status' 0 %}`.replace('0', participantId));
+        xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+        xhr.setRequestHeader('X-CSRFToken', csrfToken);
+        xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState === XMLHttpRequest.DONE && xhr.status === 200) {
+                console.log('Selection saved successfully');
+                location.reload();
+            }
+        };
+        xhr.send(`selection=${selection}&media=${media}&`);
+    }
+</script>
+{% endblock %}

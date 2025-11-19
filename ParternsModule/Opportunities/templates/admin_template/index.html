@@ -1,0 +1,309 @@
+{% extends "admin_template/base.html" %}
+{% load static %}
+{% load custom_tags %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+    .custom-header {
+        font-size: 2rem;
+        padding: 1.5% 0 2% 6.5%;
+        font-weight: 600;
+    }
+    .create-opportunity-image {
+        width: 87%;
+        max-width: 100%;
+        height: auto;
+        display: block;
+        margin: 0 auto;
+    }
+    .create-opportunity-image2 {
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        display: block;
+        margin: 0 auto;
+    }
+    .bg-red, .bg-red * {
+        background-color: #d9d9d9 !important;
+    }
+    .table tbody tr:nth-child(odd), .table tbody tr:nth-child(odd) * {
+        align-content: center;
+        background-color: #E6EAFD;
+    }
+    .table tbody tr:nth-child(even), .table tbody tr:nth-child(even) * {
+        align-content: center;
+        background-color: #F3F3F3;
+    }
+    button:disabled, a:disabled {
+        cursor: not-allowed;
+        pointer-events: all !important;
+    }
+    .pending-badge {
+        display: flex;
+        color: #a0a016;
+        background: #ffff0070 !important;
+        width: 79px;
+        height: 29px;
+        justify-content: center;
+        align-items: center;
+        font-family: monospace;
+        border-radius: 4px;
+        font-size: 16px;
+    }
+    .approved-badge {
+        display: flex;
+        color: #27AE60;
+        background: #27AE6033 !important;
+        width: 79px;
+        height: 29px;
+        justify-content: center;
+        align-items: center;
+        font-family: monospace;
+        border-radius: 4px;
+        font-size: 16px;
+    }
+    .rejected-badge {
+        display: flex;
+        color: #EB5757;
+        background: #EB575733 !important;
+        width: 79px;
+        height: 29px;
+        justify-content: center;
+        align-items: center;
+        font-family: monospace;
+        font-size: 16px;
+        border-radius: 4px;
+    }
+    .live-badge {
+        width: 72px;
+        height: 29px;
+    }
+    .create-opportunity-container {
+      position: relative;
+      text-align: center;
+      color: white;
+    }
+    .centered {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 1.5rem;
+      text-wrap: nowrap;
+    }
+    p {
+        margin: 13px 0px 16px;
+    }
+    .table-column {
+        vertical-align: middle;
+        font-size: 16px;
+        font-weight: 400;
+        text-transform: capitalize
+    }
+    .table-rows {
+        color: #B3B3B3 !important;
+        font-size: 16px;
+        font-weight: 300;
+    }
+    .view-button {
+        font-size: 16px;
+        background: #4A68F7 !important;
+        height: 33px;
+        width: 69px;
+    }
+    .filter-box {
+        font-size: 16px;
+        font-weight: 300;
+        height: 32px;
+        padding: 5px 16px;
+        margin-right: 12px;
+        background: #E6EAFD;
+        color: #4A68F7 !important;
+        border: none;
+    }
+    .active, .btn:hover {
+        color: #FEFDFD !important;
+    }
+    
+    @media (max-width: 768px) {
+        .responsive-col, .responsive-row, .create-opportunity-image {
+            display: none;
+        }
+        .table {
+            width: 100%;
+        }
+        .create-opportunity-image2 {
+            display: block;
+        }
+        .custom-header {
+            padding-left: 0.5% !important;
+        }
+        .table-column, .table-rows {
+            font-size: 12px;
+        }
+        .approved-badge, .rejected-badge, .pending-badge {
+            font-size: 10px;
+            width: 60px;
+            height: 23px;
+        }
+        .live-badge {
+            width: 42px;
+            height: 23px;
+        }
+        .view-button {
+            font-size: 12px;
+            height: 28px;
+            width: 50px;
+        }
+        .view-area {
+            text-align: center;
+        }
+        .view-button-col {
+            width: 10%;
+        }
+    }
+
+    @media (min-width: 769px) {
+        .responsive-col {
+            display: table-column;
+        }
+        .responsive-row {
+            display: table-cell;
+        }
+        .table {
+            width: 87%;
+        }
+        .create-opportunity-image {
+            display: block;
+        }
+        .create-opportunity-image2 {
+            display: none;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content_title %}
+<h1 class="custom-header">Welcome <span style="color: #4A68F7;">{{ username }}</span></h1>
+{% endblock %}
+
+{% block content %}
+<a href="{% url 'admin:Opportunities_partneropportunitysubmission_add' %}">
+    <div class="text-center mb-4 create-opportunity-container">
+        <img src="{% static 'Opportunities/add_opportunity_background.png' %}" alt="Create New Opportunity" class="create-opportunity-image">
+        <img src="{% static 'Opportunities/add_opportunity_background_2.png' %}" alt="Create New Opportunity" class="create-opportunity-image2">
+        <div class="centered">Submit a new Opportunity</div>
+    </div>
+</a>
+
+<!-- <div style="padding: 0 0 1.5% 6.5%;">
+    <a href="{% url 'partner_admin:index' %}?filter=all" class="btn btn-outline-primary filter-box {% if filter_value == 'all' %}active{% endif %}">All</a>
+    <a href="{% url 'partner_admin:index' %}?filter=live" class="btn btn-outline-primary filter-box {% if filter_value == 'live' %}active{% endif %}">Live</a>
+    <a href="{% url 'partner_admin:index' %}?filter=open" class="btn btn-outline-primary filter-box {% if filter_value == 'open' %}active{% endif %}">Open</a>
+    <a href="{% url 'partner_admin:index' %}?filter=closed" class="btn btn-outline-primary filter-box {% if filter_value == 'close' %}active{% endif %}">Close</a>
+    <a href="{% url 'partner_admin:index' %}?filter=accepted" class="btn btn-outline-primary filter-box {% if filter_value == 'accepted' %}active{% endif %}">Accepted</a>
+    <a href="{% url 'partner_admin:index' %}?filter=rejected" class="btn btn-outline-primary filter-box {% if filter_value == 'rejected' %}active{% endif %}">Rejected</a>
+    <a href="{% url 'partner_admin:index' %}?filter=pending" class="btn btn-outline-primary filter-box {% if filter_value == 'pending' %}active{% endif %}">Pending</a>
+</div> -->
+
+<table class="table" align="center">
+    <thead class="thead-dark">
+      <tr class="bg-red" style="height: 48px;">
+        <th scope="col" class="table-column" style="width: 8%">S.No.</th>
+{#        <th scope="col">Logo</th>#}
+        <th scope="col" class="table-column" style="width: 30%">Opportunity Name</th>
+        <th scope="col" class="table-column d-none d-md-table-cell" style="width: 13%;">Date</th>
+        <th scope="col" class="table-column" style="width: 15%;">Status</th>
+        <th scope="col" class="table-column d-none d-md-table-cell" style="width: 19%;">Results</th>
+        <th scope="col" class="view-button-col"></th>
+{#        <th scope="col"></th>#}
+{#        <th scope="col"></th>#}
+      </tr>
+    </thead>
+    {% if opportunities %}
+        <tbody>
+            {% for opportunity in opportunities %}
+                <tr style="height: 80px">
+                    <td class="table-rows" style="font-weight: 400;">{{ forloop.counter }}</td>
+{#                    <td><img style="height: 5rem;" src="{{ opportunity.opportunity.gallery.tile_image.url }}" class="rounded-circle" alt="{{ opportunity.title }}"></td>#}
+{#                    <td><a href="{% url 'partner_admin:Opportunities_partneropportunitysubmission_change' opportunity.id %}">{{ opportunity.opp_title }}</a></td>#}
+                    <td class="table-rows" style="color: #2222228C !important;">{{ opportunity.opp_title }}</td>
+                    <td class="table-rows responsive-row">{{ opportunity.created_date|date:"d-m-y" }}</td>
+                    <td>
+                        {% if opportunity.status == 'accepted'%}
+                            {% if opportunity.opportunity is None %}
+                                <div class="pending-badge">Pending</div>
+                            {% elif opportunity.opportunity is not None %}
+                                {% if opportunity.opportunity.status is False %}
+                                    <div class="rejected-badge">Closed</div>
+                                {% elif opportunity.opportunity.is_published is True %}
+                                    <div class="approved-badge live-badge">Live</div>
+                                {% else %}
+                                    <div class="approved-badge">Approved</div>
+                                {% endif %}
+                            {% endif %}
+                        {% elif opportunity.status == 'pending' %}
+                            <div class="pending-badge">Pending</div>
+                        {% elif opportunity.status == 'rejected' %}
+                            <div class="rejected-badge">Rejected</div>
+                        {% endif %}
+                    </td>
+                    <td class="table-rows responsive-row">
+                        {% if opportunity.status == 'accepted' %}
+                            {% if opportunity.opportunity.winner %}
+                                <p>Winner Declared</p>
+                            {% else %}
+                                <p>{{ data_count|index:forloop.counter0 }}</p>
+                            {% endif %}
+                        {% else %}
+                            <p></p>
+                        {% endif %}
+                    </td>
+                    <td class="view-area">
+                        {% if opportunity.status == 'accepted' and opportunity.opportunity is not None %}
+                            <a href="{% url 'view_opportunity_participants' opportunity.opportunity.id %}">
+                                <button type="button" class="btn btn-primary btn-sm view-button">View</button>
+                            </a>
+                        {% else %}
+                            <button type="button" class="btn btn-primary btn-sm view-button" disabled>View</button>
+                        {% endif %}                        
+                    </td>
+{#                    <td>#}
+{#                        {% if opportunity.status != 'accepted' %}#}
+{#                            <a href={% url 'delete_opportunity' opportunity.id %}>    #}
+{#                                <button type="button" class="btn btn-sm bg-danger" style="color: white;">Delete</button>#}
+{#                            </a>#}
+{#                        {% else %}#}
+{#                            <button type="button" class="btn btn-sm bg-danger" style="color: white;" disabled>Delete</button>                        #}
+{#                        {%  endif %}#}
+{#                    </td>#}
+{#                    <td>#}
+{#                        {% if opportunity.status == 'accepted' and opportunity.opportunity is not None and opportunity.opportunity.is_published is False %}#}
+{#                            <a href="{% url 'make_opportunity_live' opportunity.id %}">#}
+{#                                <button type="button" class="btn btn-success btn-sm" style="background-color: #0a5632;">Live</button>#}
+{#                            </a>#}
+{#                        {% else %}#}
+{#                            <button type="button" class="btn btn-success btn-sm" style="background-color: #198754;" disabled>Live</button>#}
+{#                        {% endif %}#}
+{#                    </td>#}
+                </tr>
+                {% endfor %}
+        </tbody>
+    {% elif search_query_present and not opportunities %}
+        <tbody>
+            <tr>
+                <td colspan="9" class="text-center table-rows" style="padding: 2% 0 2% 0">No opportunities found!!</td>
+            </tr>
+        </tbody>
+    {% else %}
+        <tbody>
+            <tr>
+                <td colspan="9" class="text-center table-rows" style="padding: 2% 0 2% 0">No opportunities created yet!!</td>
+            </tr>
+        </tbody>
+    {% endif %}
+</table>
+
+{% endblock %}

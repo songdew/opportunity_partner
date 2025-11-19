@@ -1,0 +1,255 @@
+{% extends "admin_template/base.html" %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+    .custom-header {
+        font-size: 1.25rem;
+    }
+    .bg-red, .bg-red * {
+        background-color: #ced2e3 !important;
+    }
+    .table tbody tr:nth-child(odd), .table tbody tr:nth-child(odd) * {
+        background-color: #e7eef0 !important;
+        align-content: center;
+    }
+    .table tbody tr:nth-child(even), .table tbody tr:nth-child(even) * {
+        background-color: #f1f7f1;
+        align-content: center;
+    }
+    .form-check-input[type="radio"]:checked + label:before {
+        background: rgb(67, 67, 160);
+        border-color: darkblue;
+    }
+    .no-border {
+      border: none !important;
+    }
+    .card-body {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+    }
+    .card-title {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .row.no-gutters {
+        display: flex;
+        align-items: center;
+    }
+    .card-img-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+    }
+    .card-img {
+        height: 7rem;
+        width: 7rem;
+    }
+</style>
+{% endblock %}
+
+{% block content_title %}
+<nav aria-label="breadcrumb" style=" padding: 0 0 1% 10%;">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'admin:index' %}">Home</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Participants</li>
+    </ol>
+  </nav>
+  </nav>
+
+{% endblock %}
+
+{% block content %}
+
+<a href="#">
+<div class="card mb-3 no-border" style="max-width: 540px; margin: 0 0 2% 10%;">
+    <div class="row no-gutters">
+          <div class="col-md-4 card-img-container" style="width: 23%;">
+              <img src="../../../media/opportunity_applied_content_path/download-compresskaru.com.jpg" class="card-img rounded-circle" alt="Open Opportunity">
+          </div>
+          <div class="col-md-8">
+              <div class="card-body">
+                    <h5 class="card-title">Get your song up on Fever FM</h5>
+                    <p class="card-text"><small class="text-muted">Accepting Submissions till <b>July 30, 2024</b></small></p>
+              </div>
+          </div>
+    </div>
+</div>
+</a>
+
+<h1 class="custom-header" style=" padding: 2% 0 1% 10%;">List of Participants</h1>
+
+<div style="padding: 0 0 1.5% 10%;">
+    <a href="{% url 'admin:Opportunities_opportunityapplied_changelist' %}?filter=all&oppor__id={{opportunity.id}}" class="btn btn-outline-primary btn-sm {% if filter_value == 'all' %}active{% endif %}">All</a>
+    <a href="{% url 'admin:Opportunities_opportunityapplied_changelist' %}?filter=shortlisted&oppor__id={{opportunity.id}}" class="btn btn-outline-primary btn-sm {% if filter_value == 'shortlisted' %}active{% endif %}">Shortlisted</a>
+    <a href="{% url 'admin:Opportunities_opportunityapplied_changelist' %}?filter=rejected&oppor__id={{opportunity.id}}" class="btn btn-outline-primary btn-sm {% if filter_value == 'rejected' %}active{% endif %}">Rejected</a>
+    <a href="{% url 'admin:Opportunities_opportunityapplied_changelist' %}?filter=winner&oppor__id={{opportunity.id}}" class="btn btn-outline-primary btn-sm {% if filter_value == 'winner' %}active{% endif %}">Winner</a>
+    <a href="{% url 'admin:Opportunities_opportunityapplied_changelist' %}?filter=undecided&oppor__id={{opportunity.id}}" class="btn btn-outline-primary btn-sm {% if filter_value == 'undecided' %}active{% endif %}">Undecided</a>
+</div>
+
+<table class="table" style="width: 80%;" align="center">
+    <thead class="thead-dark">
+        <tr class="bg-red">
+            <th scope="col">S.No.</th>
+            {% if media is not None %}
+                <th scope="col">Song Name</th>
+            {% else %}
+                <th scope="col">Username</th>
+            {% endif %}
+            <th scope="col">Date</th>
+            {% if media is not None %}
+                <th scope="col">{{ media }}</th>
+            {% endif %}
+            <th scope="col">Select/Reject</th>
+            <th scope="col">Rewards</th>
+        </tr>
+    </thead>
+    {% if participants %}
+    <tbody>
+        {% for participant in participants %}
+            <tr>
+                <th scope="row">{{ forloop.counter }}</th>
+                {% if media is not None %}
+                    <td>
+                        <div style="display: flex;">
+                            <a href="{% url 'view_submission_details' participant.id media %}" style="display: flex; text-decoration: none; color: inherit;">
+                                {% if media == 'Track' %}    
+                                    <img style="height: 5rem;" src="{{ participant.song_id.image.url }}" class="rounded-square" alt="{{ participant.song_id.title }}">
+    <!--{#                            {% elif media == 'Video' %}#}
+    {#                                <img style="height: 5rem;" src="{{ participant.video_id.cover_pic.url }}" class="rounded-square" alt="{{ participant.video_id.title }}">#}-->
+                                {% endif %}
+                                <div style="margin-left: 1rem;">
+                                    {% if media == 'Track' %}
+                                        <p>{{ participant.song_id.title }}</p>
+                                    {% elif media == 'Video' %}
+                                        <p>{{ participant.video_id.title }}</p>
+                                    {% endif %}
+                                    <figcaption class="blockquote-footer">
+                                        {{ participant.user.username }}
+                                    </figcaption>
+                                </div>
+                            </a>
+                        </div>
+                    </td>
+                {% else %}
+                    <td>{{ participant.user.username }}</td>
+                {% endif %}
+                <td>{{ participant.created_date }}</td>
+                {% if media is not None %}
+                    <td>   
+                        {% if media == 'Track' %}
+                            <audio controls class="custom-audio">
+                                <source src="{{ participant.song_id.song_file.url }}" type="audio/mpeg">
+                                Your browser does not support the audio element.
+                            </audio>
+                        {% elif media == 'Video' %}
+                            <a href="{{ participant.video_id.youtube_url }}" target="_blank">View</a>
+                        {% endif %}
+                    </td>
+                {% endif %}
+                <td>
+                    {% if participant.is_shortlisted == True %}
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="selection_{{ participant.id }}" id="acceptCheckbox_{{ participant.id }}" value="Accept" style="background-color: black !important; border-color: black; border-radius: 10px;" onclick="submitSelection({{ participant.id }}, 'Accept', '{{ media }}')" checked>
+                        </div>
+                    {% else %}
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="selection_{{ participant.id }}" id="acceptCheckbox_{{ participant.id }}" value="Accept" onclick="submitSelection({{ participant.id }}, 'Accept', '{{ media }}')">
+                        </div>
+                    {% endif %}
+                    {% if participant.is_shortlisted == False %}
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="selection_{{ participant.id }}" id="rejectCheckbox_{{ participant.id }}" value="Reject" style="background-color: black !important; border-color: black;" onclick="submitSelection({{ participant.id }}, 'Reject', '{{ media }}')" checked>
+                        </div>
+                    {% else %}
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="selection_{{ participant.id }}" id="rejectCheckbox_{{ participant.id }}" value="Reject" onclick="submitSelection({{ participant.id }}, 'Reject', '{{ media }}')">
+                        </div>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if participant.is_shortlisted and not participant.is_winning_entry %}
+                        <button type="button" class="btn btn-primary btn-sm" style="background: #0035ff !important;" onclick="extendAward({{ participant.id }})">Extend Award</button>
+                    {% elif participant.is_shortlisted == False or participant.is_shortlisted == None %}
+                        <button type="button" class="btn btn-outline-primary btn-sm" disabled>Extend Award</button>
+                    {% else %}
+                        <button type="button" class="btn btn-outline-primary btn-sm" disabled>Award Extended</button>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    {% elif search_query_present and not participants %}
+        <tbody>
+            <tr>
+                <td colspan="7" class="text-center">No records found!!</td>
+            </tr>
+        </tbody>
+    {% else %}
+        <tbody>
+            <tr>
+                <td colspan="7" class="text-center">No participants yet!!</td>
+            </tr>
+        </tbody>
+    {% endif %}
+</table>
+
+
+<div id="confirmationContainer" class="text-center" style="padding: 1rem 0; display: none;">
+    <button id="confirmationButton" type="button" class="btn btn-success btn-sm" onclick="confirmExtendAward('{{ media }}')">Confirm Extend Award</button>
+</div>
+
+<script>
+    let selectedParticipantId = null;
+
+    function submitSelection(participantId, selection, media) {
+        const csrfToken = '{{ csrf_token }}';
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', `{% url 'update_opportunity_status' 0 %}`.replace('0', participantId));
+        xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+        xhr.setRequestHeader('X-CSRFToken', csrfToken);
+        xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState === XMLHttpRequest.DONE && xhr.status === 200) {
+                console.log('Selection saved successfully');
+                location.reload();
+            }
+        };
+        xhr.send(`selection=${selection}&media=${media}`);
+    }
+
+    function extendAward(participantId) {
+        selectedParticipantId = participantId;
+        document.getElementById('confirmationContainer').style.display = 'block';
+    }
+
+    function confirmExtendAward(media) {
+        if (selectedParticipantId === null) {
+            return;
+        }
+
+        const csrfToken = '{{ csrf_token }}';
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', `{% url 'set_winner_opportunity' %}`);
+        xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+        xhr.setRequestHeader('X-CSRFToken', csrfToken);
+        xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState === XMLHttpRequest.DONE) {
+                if (xhr.status === 200) {
+                    document.getElementById('confirmationContainer').style.display = 'none';
+                    location.reload();
+                } else {
+                    console.log('Failed to set winner');
+                }
+            }
+        };
+        xhr.send(`participant_id=${selectedParticipantId}&media=${media}`);
+    }
+</script>
+{% endblock %}

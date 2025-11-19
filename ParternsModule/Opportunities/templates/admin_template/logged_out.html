@@ -1,0 +1,19 @@
+{% extends 'admin_template/base.html'  %}
+{% load i18n %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+    h1 {
+        font-size: 30px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<p>{% trans "Thanks for being a partner of SongDew." %}</p>
+
+<p><a href="{% url 'admin:index' %}">{% trans 'Log in again' %}</a></p>
+
+{% endblock %}

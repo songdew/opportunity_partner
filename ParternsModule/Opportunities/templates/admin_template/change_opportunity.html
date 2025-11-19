@@ -1,0 +1,859 @@
+{% extends "admin_template/base.html" %}
+{% load i18n admin_urls static admin_modify %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <script type="text/javascript" src="{% url 'admin:jsi18n' %}"></script>
+    {{ media }}
+    <style>
+        .custom-header {
+            font-size: 1.25rem;
+        }
+        a.deletelink {
+            display: inline !important;
+        }
+        p.deletelink-box {
+            margin: 7px 0 0 0 !important;
+        }
+        .hidden { display: none; }
+        .step-header {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+        }
+        .step-header div {
+            width: 16.6%;
+            padding: 10px;
+            background: #f1f1f1;
+            text-align: center;
+        }
+        .step-header div.active {
+            background: #007bff;
+            color: white;
+        }
+        label {
+            font-size: 1rem;
+        }
+        div.fields {
+            padding: 0 0 2% 0;
+        }
+
+        ul.radiolist {
+            padding: 0 0 2% 0 !important;
+        }
+        #id_opportunity_category, #id_is_upcoming_opportunity{
+            padding: 0 !important;
+        }
+        input[type="file"] {
+            font-size: 12px;
+        }
+        .datetimeshortcuts {
+            font-size: 13px;
+        }
+        label.required::after {
+            content: ' *';
+            color: red;
+        }
+        label.required {
+            font-weight: 500;
+        }
+        ul#id_level, ul#id_submission {
+            display: flex;
+            gap: 30px;
+        }
+        ul li{
+            list-style-type: none !important;
+        }
+        .hidden-field {
+            display: none;
+        }
+    </style>
+{% endblock %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static "admin/css/forms.css" %}">
+{% endblock %}
+
+{% block coltype %}colM{% endblock %}
+
+{% block bodyclass %}
+    {{ block.super }} app-{{ opts.app_label }} model-{{ opts.model_name }} change-form
+{% endblock %}
+
+{% if not is_popup %}
+{% block breadcrumbs %}
+    <nav aria-label="breadcrumb" style="padding: 1.2% 0 0% 11.8%;">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'admin:index' %}">{% trans 'Home' %}</a></li>
+            <li class="breadcrumb-item" style="color: #212529bf;">Update Opportunity</li>
+        </ol>
+    </nav>
+{% endblock %}
+{% endif %}
+
+{% block content_title %}
+    <h1 class="custom-header" style="padding: 0 0 2% 10%;">Update Opportunity</h1>
+{% endblock %}
+
+{% block content %}
+    <div id="content-main" style="padding: 0% 10% 0% 10%;">
+        <div class="step-header">
+            <div class="step active" data-step="1">Opportunity Details</div>
+            <div class="step" data-step="2">Profile</div>
+            <div class="step" data-step="3">Partner</div>
+            <div class="step" data-step="4">Rewards</div>
+            <div class="step" data-step="5">Submission Rules</div>
+            <div class="step" data-step="6">Promotion</div>
+        </div>
+        <form {% if has_file_field %}enctype="multipart/form-data" {% endif %}action="{{ form_url }}" method="post" id="{{ opts.model_name }}_form" novalidate>
+            {% csrf_token %}
+            {% block form_top %}{% endblock %}
+            <div>
+                {% if is_popup %}<input type="hidden" name="{{ is_popup_var }}" value="1">{% endif %}
+                {% if to_field %}<input type="hidden" name="{{ to_field_var }}" value="{{ to_field }}">{% endif %}
+                {% if save_on_top %}{% block submit_buttons_top %}{% submit_row %}{% endblock %}{% endif %}
+                {% if errors %}
+                    <p class="errornote">
+                        {% if errors|length == 1 %}{% trans "Please correct the error below." %}{% else %}{% trans "Please correct the errors below." %}{% endif %}
+                    </p>
+                    {{ adminform.form.non_field_errors }}
+                    <ul class="errorlist">
+                        {% for field in adminform %}
+                            {% for error in field.errors %}
+                                <li>{{ field.label }}: {{ error }}</li>
+                            {% endfor %}
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+                <!-- Step 1 -->
+                <div class="step-content" data-step="1">
+                    {% block step1 %}
+                        <div class="fields">
+                            <div id="label_tag">{{ adminform.form.title.label_tag }}</div> {{ adminform.form.title }}
+                        </div>
+                        <div class="fields">
+                            <div id="label_tag_with_input">{{ adminform.form.is_prime.label_tag }} {{ adminform.form.is_prime }}</div>
+                        </div>
+                        <div class="fields">
+                            <div id="label_tag_with_input">{{ adminform.form.radio_agreement_required.label_tag }} {{ adminform.form.radio_agreement_required }}</div>
+                        </div>
+                        <div class="fields">
+                            <div id="label_tag">{{ adminform.form.opportunity_types_choice.label_tag }}</div> {{ adminform.form.opportunity_types_choice }}
+                        </div>
+                        <div class="fields field-opportunity_venue">
+                            <div id="label_tag">{{ adminform.form.opportunity_venue.label_tag }}</div> {{ adminform.form.opportunity_venue }}
+                        </div>
+                        <div class="fields field-opportunity_city">
+                            <div id="label_tag">{{ adminform.form.opportunity_city.label_tag }}</div> {{ adminform.form.opportunity_city }}
+                        </div>
+                        <div class="fields field-opportunity_gig_starting_date">
+                            <div id="label_tag">{{ adminform.form.opportunity_gig_starting_date.label_tag }}</div> {{ adminform.form.opportunity_gig_starting_date }}
+                        </div>
+                        <div class="fields field-opportunity_gig_enter_time">
+                            <div id="label_tag">{{ adminform.form.opportunity_gig_enter_time.label_tag }}</div> {{ adminform.form.opportunity_gig_enter_time }}
+                        </div>
+                        <div class="fields">
+                            <div id="label_tag">{{ adminform.form.opportunity_category.label_tag }}</div> {{ adminform.form.opportunity_category }}
+                        </div>
+                        <div class="fields field-request_invitation">
+                            <div id="label_tag">{{ adminform.form.request_invitation.label_tag }}</div> {{ adminform.form.request_invitation }}
+                        </div>
+                        <div class="fields">
+                            <div id="label_tag">{{ adminform.form.opportunity_descrip.label_tag }}</div> {{ adminform.form.opportunity_descrip }}
+                        </div>
+                        <div class="fields">
+                            <div id="label_tag">{{ adminform.form.tile_image.label_tag }}</div> {{ adminform.form.tile_image }}
+                        </div>
+                        <div class="fields">
+                            <div id="label_tag">{{ adminform.form.contest_image_path.label_tag }}</div> {{ adminform.form.contest_image_path }}
+                        </div>
+                        <div class="fields">
+                            <div id="label_tag">{{ adminform.form.image_path_1.label_tag }}</div> {{ adminform.form.image_path_1 }}
+                        </div>
+                        <div class="fields">
+                            <div id="label_tag">{{ adminform.form.image_path_2.label_tag }}</div> {{ adminform.form.image_path_2 }}
+                        </div>
+                        <div class="fields">
+                            <div id="label_tag">{{ adminform.form.image_path_3.label_tag }}</div> {{ adminform.form.image_path_3 }}
+                        </div>
+                        <div class="fields">
+                            <div id="label_tag">{{ adminform.form.last_date_application.label_tag }}</div> {{ adminform.form.last_date_application }}
+                        </div>
+                        <div class="fields">
+                            <div id="label_tag">{{ adminform.form.is_upcoming_opportunity.label_tag }}</div> {{ adminform.form.is_upcoming_opportunity }}
+                        </div>
+                        <div class="fields">
+                            <div id="label_tag_with_input">{{ adminform.form.remove_from_listing.label_tag }} {{ adminform.form.remove_from_listing }}</div>
+                        </div>
+                    {% endblock %}
+                </div>
+
+                <!-- Step 2 -->
+                <div class="step-content hidden" data-step="2">
+                    {% block step2 %}
+                        <div class="fields">
+                            <div id="label_tag">{{ adminform.form.level.label_tag }}</div> {{ adminform.form.level }}
+                        </div>
+                        <div class="fields">
+                            <div id="label_tag">{{ adminform.form.min_age.label_tag }}</div> {{ adminform.form.min_age }}
+                        </div>
+                        <div class="fields">
+                            <div id="label_tag">{{ adminform.form.max_age.label_tag }}</div> {{ adminform.form.max_age }}
+                        </div>
+                        <div class="fields">
+                            <div id="label_tag">{{ adminform.form.artist_type.label_tag }}</div> {{ adminform.form.artist_type }}
+                        </div>
+                        <div class="fields">
+                            <div id="label_tag">{{ adminform.form.genre_of_bands.label_tag }}</div> {{ adminform.form.genre_of_bands }}
+                        </div>
+                        <div class="fields">
+                            <div id="label_tag">{{ adminform.form.opportunity_language.label_tag }}</div> {{ adminform.form.opportunity_language }}
+                        </div>
+                    {% endblock %}
+                </div>
+
+                <!-- Step 3 -->
+                <div class="step-content hidden" data-step="3">
+                    {% block step3 %}
+                        <div class="fields">
+                            <div id="label_tag">{{ adminform.form.partners_name.label_tag }}</div> {{ adminform.form.partners_name }}
+                        </div>
+                        <div class="fields">
+                            <div id="label_tag">{{ adminform.form.partners_email.label_tag }}</div> {{ adminform.form.partners_email }}
+                        </div>
+                        <div class="fields">
+                            <div id="label_tag">{{ adminform.form.about_partner.label_tag }}</div> {{ adminform.form.about_partner }}
+                        </div>
+                        <div class="fields field-entry">
+                            <div id="label_tag">{{ adminform.form.entry.label_tag }}</div> {{ adminform.form.entry }}
+                        </div>
+                        <div class="fields field-no_of_entry">
+                            <div id="label_tag">{{ adminform.form.no_of_entry.label_tag }}</div> {{ adminform.form.no_of_entry }}
+                        </div>
+                    {% endblock %}
+                </div>
+
+                <!-- Step 4 -->
+                <div class="step-content hidden" data-step="4">
+                    {% block step4 %}
+                        <div class="fields">
+                            <div id="label_tag">{{ adminform.form.rewards.label_tag }}</div> {{ adminform.form.rewards }}
+                        </div>
+                        <div class="fields">
+                            <div id="label_tag">{{ adminform.form.reward_card_1.label_tag }}</div> {{ adminform.form.reward_card_1 }}
+                        </div>
+                        <div class="fields">
+                            <div id="label_tag">{{ adminform.form.term_and_cond.label_tag }}</div> {{ adminform.form.term_and_cond }}
+                        </div>
+                        <div class="fields">
+                            <div id="label_tag">{{ adminform.form.travel_acc.label_tag }}</div> {{ adminform.form.travel_acc }}
+                        </div>
+                        <div class="fields">
+                            <div id="label_tag">{{ adminform.form.food.label_tag }}</div> {{ adminform.form.food }}
+                        </div>
+                        <div class="fields field-badge_association">
+                            <div id="label_tag">{{ adminform.form.badge_association.label_tag }}</div> {{ adminform.form.badge_association }}
+                        </div>
+                        <div class="fields field-badge_name">
+                            <div id="label_tag">{{ adminform.form.badge_name.label_tag }}</div> {{ adminform.form.badge_name }}
+                        </div>
+                        <div class="fields field-badge_image">
+                            <div id="label_tag">{{ adminform.form.badge_image.label_tag }}</div> {{ adminform.form.badge_image }}
+                        </div>
+                    {% endblock %}
+                </div>
+
+                <!-- Step 5 -->
+                <div class="step-content hidden" data-step="5">
+                    {% block step5 %}
+                        <div class="fields field-submission">
+                            <div id="label_tag">{{ adminform.form.submission.label_tag }}</div> {{ adminform.form.submission }}
+                        </div>
+                        <div class="fields field-link_url_box">
+                            <div id="label_tag">{{ adminform.form.link_url_box.label_tag }}</div> {{ adminform.form.link_url_box }}
+                        </div>
+                        <div class="fields field-submission_type">
+                            <div id="label_tag">{{ adminform.form.submission_type.label_tag }}</div> {{ adminform.form.submission_type }}
+                        </div>
+                        <div class="fields field-opportunity_managed_type">
+                            <div id="label_tag">{{ adminform.form.opportunity_managed_type.label_tag }}</div> {{ adminform.form.opportunity_managed_type }}
+                        </div>
+                        <div class="fields field-opportunity_content_type">
+                            <div id="label_tag">{{ adminform.form.opportunity_content_type.label_tag }}</div> {{ adminform.form.opportunity_content_type }}
+                        </div>
+                        <div class="fields field-bio_to_complete">
+                            <div id="label_tag">{{ adminform.form.bio_to_complete.label_tag }}</div> {{ adminform.form.bio_to_complete }}
+                        </div>
+                        <div class="fields field-audio_to_part_of_profile">
+                            <div id="label_tag">{{ adminform.form.audio_to_part_of_profile.label_tag }}</div> {{ adminform.form.audio_to_part_of_profile }}
+                        </div>
+                        <div class="fields field-min_num_tracks_required">
+                            <div id="label_tag">{{ adminform.form.min_num_tracks_required.label_tag }}</div> {{ adminform.form.min_num_tracks_required }}
+                        </div>
+                        <div class="fields field-video_to_part_of_profile">
+                            <div id="label_tag">{{ adminform.form.video_to_part_of_profile.label_tag }}</div> {{ adminform.form.video_to_part_of_profile }}
+                        </div>
+                        <div class="fields field-min_num_videos_required">
+                            <div id="label_tag">{{ adminform.form.min_num_videos_required.label_tag }}</div> {{ adminform.form.min_num_videos_required }}
+                        </div>
+                        <div class="fields field-mode_of_applying">
+                            <div id="label_tag">{{ adminform.form.mode_of_applying.label_tag }}</div> {{ adminform.form.mode_of_applying }}
+                        </div>
+                    {% endblock %}
+                </div>
+
+                <!-- Step 6 -->
+                <div class="step-content hidden" data-step="6">
+                    {% block step6 %}
+                        <div class="fields">
+                            <div id="label_tag">{{ adminform.form.sms_text.label_tag }}</div> {{ adminform.form.sms_text }}
+                        </div>
+                        <div class="fields">
+                            <div id="label_tag">{{ adminform.form.success_message.label_tag }}</div> {{ adminform.form.success_message }}
+                        </div>
+                    {% endblock %}
+                </div>
+
+
+
+                {% block inline_field_sets %}
+                    {% for inline_admin_formset in inline_admin_formsets %}
+                        {% include inline_admin_formset.opts.template %}
+                    {% endfor %}
+                {% endblock %}
+                {% block after_related_objects %}{% endblock %}
+                {% block submit_buttons_bottom %}
+                    <div class="form-navigation">
+                        <button type="button" class="previous btn btn-info" style="display: none;">Previous</button>
+                        <button type="button" class="next btn btn-info">Next</button>
+                        <button type="submit" class="submit btn btn-success" style="display: none;">Submit</button>
+                    </div>
+                {% endblock %}
+                {% block admin_change_form_document_ready %}
+                    <script type="text/javascript"
+                            id="django-admin-form-add-constants"
+                            src="{% static 'admin/js/change_form.js' %}"></script>
+                    <script type="text/javascript"
+                            src="{% static 'admin/js/inlines.js' %}"></script>
+                    {{ media }}
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            let currentStep = 1;
+                            const stepCount = 6;  // Total number of steps
+
+                            function showStep(step) {
+                                document.querySelectorAll('.step-content').forEach(function(el) {
+                                    el.classList.add('hidden');
+                                });
+                                document.querySelector('.step-content[data-step="' + step + '"]').classList.remove('hidden');
+
+                                document.querySelectorAll('.step').forEach(function(el) {
+                                    el.classList.remove('active');
+                                });
+                                document.querySelector('.step[data-step="' + step + '"]').classList.add('active');
+
+                                document.querySelector('.previous').style.display = step === 1 ? 'none' : 'inline';
+                                document.querySelector('.next').style.display = step === stepCount ? 'none' : 'inline';
+                                document.querySelector('.submit').style.display = step === stepCount ? 'inline' : 'none';
+                            }
+
+                            document.querySelector('.next').addEventListener('click', function() {
+                                if (currentStep < stepCount) {
+                                    currentStep++;
+                                    showStep(currentStep);
+                                }
+                            });
+
+                            document.querySelector('.previous').addEventListener('click', function() {
+                                if (currentStep > 1) {
+                                    currentStep--;
+                                    showStep(currentStep);
+                                }
+                            });
+
+                            showStep(currentStep);
+                        });
+                                
+                        {% if add %}
+                            document.addEventListener("DOMContentLoaded", function() {
+                                console.log('Executing add js code')
+        
+                                const opportunityTypesChoice = document.querySelectorAll("input[name='opportunity_types_choice']");
+                                const venueField = document.querySelector(".field-opportunity_venue");
+                                const cityField = document.querySelector(".field-opportunity_city");
+                                const gig_starting_date_field = document.querySelector(".field-opportunity_gig_starting_date");
+                                const gig_enter_time_field = document.querySelector(".field-opportunity_gig_enter_time");
+        
+                                venueField.classList.add("hidden-field");
+                                cityField.classList.add("hidden-field");
+                                gig_enter_time_field.classList.add("hidden-field");
+                                gig_starting_date_field.classList.add("hidden-field");
+        
+                                const opportunityCategory = document.querySelectorAll("input[name='opportunity_category']");
+                                const allow_to_request_invite = document.querySelector(".field-request_invitation");
+        
+                                allow_to_request_invite.classList.add("hidden-field");
+        
+                                const to_be_shared_with_partner = document.querySelectorAll(".field-entry");
+                                const num_entries = document.querySelector('.field-no_of_entry')
+        
+                                num_entries.classList.add("hidden-field");
+        
+                                const badge_association = document.querySelectorAll(".field-badge_association");
+                                const badge_image = document.querySelector(".field-badge_image");
+                                const badge_name = document.querySelector(".field-badge_name");
+        
+                                badge_image.classList.add("hidden-field");
+                                badge_name.classList.add("hidden-field");
+        
+                                const submission = document.querySelectorAll(".field-submission");
+                                const form_link = document.querySelector(".field-link_url_box");
+                                const submission_type = document.querySelector('.field-submission_type');
+                                const managed_type = document.querySelector('.field-opportunity_managed_type');
+                                const bio_to_complete = document.querySelector('.field-bio_to_complete');
+                                const opportunity_content_type = document.querySelector('.field-opportunity_content_type');
+                                const profile_have_songs = document.querySelector('.field-audio_to_part_of_profile');
+                                const minimum_number_of_tracks = document.querySelector('.field-min_num_tracks_required');
+                                const profile_have_videos = document.querySelector('.field-video_to_part_of_profile');
+                                const minimum_number_of_videos = document.querySelector('.field-min_num_videos_required');
+                                const response_required = document.querySelector('.field-mode_of_applying');
+        
+                                form_link.classList.add("hidden-field");
+                                submission_type.classList.add("hidden-field");
+                                managed_type.classList.add("hidden-field");
+                                bio_to_complete.classList.add("hidden-field");
+                                opportunity_content_type.classList.add("hidden-field");
+                                profile_have_songs.classList.add("hidden-field");
+                                minimum_number_of_tracks.classList.add("hidden-field");
+                                profile_have_videos.classList.add("hidden-field");
+                                minimum_number_of_videos.classList.add("hidden-field");
+                                response_required.classList.add("hidden-field");
+        
+                                function toggleOpportunityTypesChoices() {
+                                    let selectedValue = document.querySelector('input[name="opportunity_types_choice"]:checked')?.value;
+                                    if (selectedValue === "live_gig") {
+                                        venueField.style.display = "block";
+                                        cityField.style.display = "block";
+                                        gig_starting_date_field.style.display = "block";
+                                        gig_enter_time_field.style.display = "block";
+        
+                                        document.querySelector("label[for='id_opportunity_venue']").classList.add("required");
+                                        document.querySelector("label[for='id_opportunity_city']").classList.add("required");
+                                        document.querySelector("label[for='id_opportunity_gig_starting_date']").classList.add("required");
+                                        document.querySelector("label[for='id_opportunity_gig_enter_time']").classList.add("required");
+                                    } else {
+                                        venueField.style.display = "none";
+                                        cityField.style.display = "none";
+                                        gig_starting_date_field.style.display = "none";
+                                        gig_enter_time_field.style.display = "none";
+        
+                                        document.querySelector("label[for='id_opportunity_venue']").classList.remove("required");
+                                        document.querySelector("label[for='id_opportunity_city']").classList.remove("required");
+                                        document.querySelector("label[for='id_opportunity_gig_starting_date']").classList.remove("required");
+                                        document.querySelector("label[for='id_opportunity_gig_enter_time']").classList.remove("required");
+                                    }
+                                }
+        
+                                opportunityTypesChoice.forEach(radio => {
+                                    radio.addEventListener("change", toggleOpportunityTypesChoices);
+                                });
+        
+                                function toggleOpportunityCategory() {
+                                    let selectedValue = document.querySelector("input[name='opportunity_category']:checked").value;
+                                    if (selectedValue === "invite") {
+                                        allow_to_request_invite.style.display = "block";
+                                        document.querySelector("label[for='id_request_invitation_0']").classList.add("required");
+                                    } else {
+                                        allow_to_request_invite.style.display = "none";
+                                        document.querySelector("label[for='id_request_invitation']").classList.remove("required");
+                                    }
+                                }
+        
+                                opportunityCategory.forEach(radio => {
+                                    radio.addEventListener("change", toggleOpportunityCategory);
+                                });
+        
+                                function toggleToBeSharedWithPartner() {
+                                    let selectedValue = document.querySelector("input[name='entry']:checked").value;
+                                    if (selectedValue === "shortlisted_entries") {
+                                        num_entries.style.display = "block";
+                                        document.querySelector("label[for='id_no_of_entry']").classList.add("required");
+                                    } else {
+                                        num_entries.style.display = "none";
+                                        document.querySelector("label[for='id_no_of_entry']").classList.remove("required");
+                                    }
+                                }
+        
+                                to_be_shared_with_partner.forEach(radio => {
+                                    radio.addEventListener("change", toggleToBeSharedWithPartner);
+                                });
+        
+                                function toggleBadgeAssociation() {
+                                    let selectedValue = document.querySelector("input[name='badge_association']:checked").value;
+                                    if (selectedValue === "yes") {
+                                        badge_image.style.display = "block";
+                                        badge_name.style.display = "block";
+                                        document.querySelector("label[for='id_badge_image']").classList.add("required");
+                                        document.querySelector("label[for='id_badge_name']").classList.add("required");
+                                    } else {
+                                        badge_image.style.display = "none";
+                                        badge_name.style.display = "none";
+                                        document.querySelector("label[for='id_badge_image']").classList.remove("required");
+                                        document.querySelector("label[for='id_badge_name']").classList.remove("required");
+                                    }
+                                }
+        
+                                badge_association.forEach(radio => {
+                                    radio.addEventListener("change", toggleBadgeAssociation);
+                                });
+        
+                                function toggleSubmission() {
+                                    let selectedValue = document.querySelector("input[name='submission']:checked").value;
+                                    if (selectedValue === "google_form") {
+                                        form_link.style.display = "block";
+                                        document.querySelector("label[for='id_link_url_box']").classList.add("required");
+        
+                                        submission_type.style.display = "none";
+                                        managed_type.style.display = "none";
+                                        bio_to_complete.style.display = "none";
+                                        profile_have_videos.style.display = "none";
+                                        profile_have_songs.style.display = "none";
+                                        response_required.style.display = "none";
+                                        opportunity_content_type.style.display = 'none';
+                                        minimum_number_of_videos.style.display = 'none';
+                                        minimum_number_of_tracks.style.display = 'none';
+        
+                                        document.querySelector("label[for='id_submission_type_0']").classList.remove("required");
+                                        document.querySelector("label[for='id_opportunity_managed_type_0']").classList.remove("required");
+                                        document.querySelector("label[for='id_bio_to_complete_0']").classList.remove("required");
+                                        document.querySelector("label[for='id_audio_to_part_of_profile_0']").classList.remove("required");
+                                        document.querySelector("label[for='id_video_to_part_of_profile_0']").classList.remove("required");
+                                        document.querySelector("label[for='id_mode_of_applying_0']").classList.remove("required");
+                                        document.querySelector("label[for='id_opportunity_content_type_0']").classList.remove("required");
+                                        document.querySelector("label[for='id_min_num_tracks_required']").classList.remove("required");
+                                        document.querySelector("label[for='id_min_num_videos_required']").classList.remove("required");
+                                    } else if (selectedValue === 'songdew') {
+                                        form_link.style.display = "none";
+                                        document.querySelector("label[for='id_link_url_box']").classList.remove("required");
+        
+                                        submission_type.style.display = "block";
+                                        managed_type.style.display = "block";
+                                        bio_to_complete.style.display = "block";
+                                        profile_have_videos.style.display = "block";
+                                        profile_have_songs.style.display = "block";
+                                        response_required.style.display = "block";
+        
+                                        document.querySelector("label[for='id_submission_type_0']").classList.add("required");
+                                        document.querySelector("label[for='id_opportunity_managed_type_0']").classList.add("required");
+                                        document.querySelector("label[for='id_bio_to_complete_0']").classList.add("required");
+                                        document.querySelector("label[for='id_audio_to_part_of_profile_0']").classList.add("required");
+                                        document.querySelector("label[for='id_video_to_part_of_profile_0']").classList.add("required");
+                                        document.querySelector("label[for='id_mode_of_applying_0']").classList.add("required");
+        
+                                    }
+                                }
+        
+                                submission.forEach(radio => {
+                                    radio.addEventListener("change", toggleSubmission);
+                                });
+        
+                                function toggleManagedType() {
+                                    let selectedValue = document.querySelector("input[name='opportunity_managed_type']:checked").value;
+                                    if (selectedValue === 'artist_managed') {
+                                        opportunity_content_type.style.display = "block";
+                                        document.querySelector("label[for='id_opportunity_content_type_0']").classList.add("required");
+                                    } else {
+                                        opportunity_content_type.style.display = "none";
+                                        document.querySelector("label[for='id_opportunity_content_type_0']").classList.remove("required");
+                                    }
+                                }
+        
+                                managed_type.addEventListener("change", toggleManagedType);
+        
+                                function toggleProfileHaveSongs() {
+                                    let selectedValue = document.querySelector("input[name='audio_to_part_of_profile']:checked").value;
+                                    if (selectedValue === 'yes') {
+                                        minimum_number_of_tracks.style.display = "block";
+                                        document.querySelector("label[for='id_min_num_tracks_required']").classList.add("required");
+                                    } else {
+                                        minimum_number_of_tracks.style.display = "none";
+                                        document.querySelector("label[for='id_min_num_tracks_required']").classList.remove("required");
+                                    }
+                                }
+        
+                                profile_have_songs.addEventListener("change", toggleProfileHaveSongs);
+        
+                                function toggleProfileHaveVideos() {
+                                    let selectedValue = document.querySelector("input[name='video_to_part_of_profile']:checked").value;
+                                    if (selectedValue === 'yes') {
+                                        minimum_number_of_videos.style.display = "block";
+                                        document.querySelector("label[for='id_min_num_videos_required']").classList.add("required");
+                                    } else {
+                                        minimum_number_of_videos.style.display = "none";
+                                        document.querySelector("label[for='id_min_num_videos_required']").classList.remove("required");
+                                    }
+                                }
+        
+                                profile_have_videos.addEventListener("change", toggleProfileHaveVideos);
+                            });
+                        {% else %}
+                            document.addEventListener("DOMContentLoaded", function() {
+                                 console.log('Executing change js code')
+        
+                                const opportunityTypesChoice = document.querySelectorAll("input[name='opportunity_types_choice']");
+                                const venueField = document.querySelector(".field-opportunity_venue");
+                                const cityField = document.querySelector(".field-opportunity_city");
+                                const gig_starting_date_field = document.querySelector(".field-opportunity_gig_starting_date");
+                                const gig_enter_time_field = document.querySelector(".field-opportunity_gig_enter_time");
+        
+                                const opportunityCategory = document.querySelectorAll("input[name='opportunity_category']");
+                                const allow_to_request_invite = document.querySelector(".field-request_invitation");
+        
+                                const to_be_shared_with_partner = document.querySelectorAll(".field-entry");
+                                const num_entries = document.querySelector('.field-no_of_entry')
+        
+                                num_entries.style.display = 'none';
+        
+                                const badge_association = document.querySelectorAll(".field-badge_association");
+                                const badge_image = document.querySelector(".field-badge_image");
+                                const badge_name = document.querySelector(".field-badge_name");
+        
+                                badge_name.style.display = 'none';
+                                badge_image.style.display = 'none';
+        
+                                const submission = document.querySelectorAll(".field-submission");
+                                const form_link = document.querySelector(".field-link_url_box");
+                                const submission_type = document.querySelector('.field-submission_type');
+                                const managed_type = document.querySelector('.field-opportunity_managed_type');
+                                const bio_to_complete = document.querySelector('.field-bio_to_complete');
+                                const opportunity_content_type = document.querySelector('.field-opportunity_content_type');
+                                const profile_have_songs = document.querySelector('.field-audio_to_part_of_profile');
+                                const minimum_number_of_tracks = document.querySelector('.field-min_num_tracks_required');
+                                const profile_have_videos = document.querySelector('.field-video_to_part_of_profile');
+                                const minimum_number_of_videos = document.querySelector('.field-min_num_videos_required');
+                                const response_required = document.querySelector('.field-mode_of_applying');
+        
+                                function toggleOpportunityTypesChoices(){
+                                    let selectedValue = document.querySelector('input[name="opportunity_types_choice"]:checked')?.value;
+                                    if (selectedValue !== "live_gig") {
+                                        venueField.style.display = "none";
+                                        cityField.style.display = "none";
+                                        gig_starting_date_field.style.display = "none";
+                                        gig_enter_time_field.style.display = "none";
+                                    }
+                                    else {
+                                        venueField.style.display = "block";
+                                        cityField.style.display = "block";
+                                        gig_starting_date_field.style.display = "block";
+                                        gig_enter_time_field.style.display = "block";
+        
+                                        document.querySelector("label[for='id_opportunity_venue']").classList.add("required");
+                                        document.querySelector("label[for='id_opportunity_city']").classList.add("required");
+                                        document.querySelector("label[for='id_opportunity_gig_starting_date']").classList.add("required");
+                                        document.querySelector("label[for='id_opportunity_gig_enter_time']").classList.add("required");
+                                    }
+                                }
+                                opportunityTypesChoice.forEach(radio => {
+                                    radio.addEventListener("change", toggleOpportunityTypesChoices);
+                                });
+        
+                                toggleOpportunityTypesChoices();
+        
+                                function toggleOpportunityCategory() {
+                                    let selectedValue = document.querySelector("input[name='opportunity_category']:checked").value;
+                                    if (selectedValue === "invite") {
+                                        allow_to_request_invite.style.display = "block";
+                                        document.querySelector("label[for='id_request_invitation_0']").classList.add("required");
+                                    } else {
+                                        allow_to_request_invite.style.display = "none";
+                                        try {
+                                            document.querySelector("label[for='id_request_invitation']").classList.remove("required");
+                                        } catch (e) {
+                                            console.log()
+                                        }
+                                    }
+                                }
+        
+                                opportunityCategory.forEach(radio => {
+                                    radio.addEventListener("change", toggleOpportunityCategory);
+                                });
+        
+                                toggleOpportunityCategory();
+        
+                                function toggleToBeSharedWithPartner() {
+                                    let selectedValue = document.querySelector("input[name='entry']:checked").value;
+                                    console.log(document.getElementById('id_entry_2').checked)
+                                    if (document.getElementById('id_entry_2').checked) {
+                                        num_entries.style.display = "block";
+                                        document.querySelector("label[for='id_no_of_entry']").classList.add("required");
+                                    } else {
+                                        num_entries.style.display = "none";
+                                        document.querySelector("label[for='id_no_of_entry']").classList.remove("required");
+                                    }
+                                }
+        
+                                to_be_shared_with_partner.forEach(radio => {
+                                    radio.addEventListener("change", toggleToBeSharedWithPartner);
+                                });
+        
+                                toggleToBeSharedWithPartner();
+        
+                                function toggleBadgeAssociation() {
+                                    let selectedValue;
+                                    try {
+                                        selectedValue = document.querySelector("input[name='badge_association']:checked").value;
+                                    } catch {
+                                        selectedValue = 'no';
+                                    }
+                                    if (selectedValue === "yes") {
+                                        badge_image.style.display = "block";
+                                        badge_name.style.display = "block";
+                                        document.querySelector("label[for='id_badge_image']").classList.add("required");
+                                        document.querySelector("label[for='id_badge_name']").classList.add("required");
+                                    } else {
+                                        badge_image.style.display = "none";
+                                        badge_name.style.display = "none";
+                                        document.querySelector("label[for='id_badge_image']").classList.remove("required");
+                                        document.querySelector("label[for='id_badge_name']").classList.remove("required");
+                                    }
+                                }
+        
+                                badge_association.forEach(radio => {
+                                    radio.addEventListener("change", toggleBadgeAssociation);
+                                });
+        
+                                toggleBadgeAssociation();
+        
+                                function toggleSubmissionValue() {
+                                    const link_url_box_value = document.querySelector("input[name='link_url_box']").value;
+                                    if (link_url_box_value) {
+                                        document.getElementById('id_submission_1').checked = true
+                                    } else {
+                                        document.getElementById('id_submission_0').checked = true
+                                    }
+                                    toggleSubmission();
+                                }
+        
+                                toggleSubmissionValue();
+        
+                                function toggleSubmission() {
+                                    let selectedValue = document.querySelector("input[name='submission']:checked").value;
+                                    if (selectedValue === "google_form") {
+                                        form_link.style.display = "block";
+                                        document.querySelector("label[for='id_link_url_box']").classList.add("required");
+        
+                                        submission_type.style.display = "none";
+                                        managed_type.style.display = "none";
+                                        bio_to_complete.style.display = "none";
+                                        profile_have_videos.style.display = "none";
+                                        profile_have_songs.style.display = "none";
+                                        response_required.style.display = "none";
+                                        opportunity_content_type.style.display = 'none';
+                                        minimum_number_of_videos.style.display = 'none';
+                                        minimum_number_of_tracks.style.display = 'none';
+        
+                                        document.querySelector("label[for='id_submission_type_0']").classList.remove("required");
+                                        document.querySelector("label[for='id_opportunity_managed_type_0']").classList.remove("required");
+                                        document.querySelector("label[for='id_bio_to_complete_0']").classList.remove("required");
+                                        document.querySelector("label[for='id_audio_to_part_of_profile_0']").classList.remove("required");
+                                        document.querySelector("label[for='id_video_to_part_of_profile_0']").classList.remove("required");
+                                        document.querySelector("label[for='id_mode_of_applying_0']").classList.remove("required");
+                                        document.querySelector("label[for='id_opportunity_content_type_0']").classList.remove("required");
+                                        document.querySelector("label[for='id_min_num_tracks_required']").classList.remove("required");
+                                        document.querySelector("label[for='id_min_num_videos_required']").classList.remove("required");
+                                    } else if (selectedValue === 'songdew') {
+                                        form_link.style.display = "none";
+                                        document.querySelector("label[for='id_link_url_box']").classList.remove("required");
+        
+                                        submission_type.style.display = "block";
+                                        managed_type.style.display = "block";
+                                        bio_to_complete.style.display = "block";
+                                        profile_have_videos.style.display = "block";
+                                        profile_have_songs.style.display = "block";
+                                        response_required.style.display = "block";
+        
+                                        document.querySelector("label[for='id_submission_type_0']").classList.add("required");
+                                        document.querySelector("label[for='id_opportunity_managed_type_0']").classList.add("required");
+                                        document.querySelector("label[for='id_bio_to_complete_0']").classList.add("required");
+                                        document.querySelector("label[for='id_audio_to_part_of_profile_0']").classList.add("required");
+                                        document.querySelector("label[for='id_video_to_part_of_profile_0']").classList.add("required");
+                                        document.querySelector("label[for='id_mode_of_applying_0']").classList.add("required");
+        
+                                    }
+                                }
+        
+                                submission.forEach(radio => {
+                                    radio.addEventListener("change", toggleSubmission);
+                                });
+        
+                                toggleSubmission();
+        
+                                function toggleManagedType() {
+                                    let selectedValue = document.querySelector("input[name='opportunity_managed_type']:checked").value;
+                                    if (selectedValue === 'artist_managed') {
+                                        opportunity_content_type.style.display = "block";
+                                        document.querySelector("label[for='id_opportunity_content_type_0']").classList.add("required");
+                                    } else {
+                                        opportunity_content_type.style.display = "none";
+                                        document.querySelector("label[for='id_opportunity_content_type_0']").classList.remove("required");
+                                    }
+                                }
+        
+                                managed_type.addEventListener("change", toggleManagedType);
+        
+                                toggleManagedType();
+        
+                                function toggleProfileHaveSongs() {
+                                    let selectedValue;
+                                    try{
+                                        selectedValue = document.querySelector("input[name='audio_to_part_of_profile']:checked").value;
+                                    } catch {
+                                        selectedValue = 'no';
+                                    }
+                                    if (selectedValue === 'yes') {
+                                        minimum_number_of_tracks.style.display = "block";
+                                        document.querySelector("label[for='id_min_num_tracks_required']").classList.add("required");
+                                    } else {
+                                        minimum_number_of_tracks.style.display = "none";
+                                        document.querySelector("label[for='id_min_num_tracks_required']").classList.remove("required");
+                                    }
+                                }
+        
+                                profile_have_songs.addEventListener("change", toggleProfileHaveSongs);
+        
+                                toggleProfileHaveSongs();
+        
+                                function toggleProfileHaveVideos() {
+                                    let selectedValue;
+                                    try {
+                                        selectedValue = document.querySelector("input[name='video_to_part_of_profile']:checked").value;
+                                    } catch {
+                                        selectedValue = 'no';
+                                    }
+                                    if (selectedValue === 'yes') {
+                                        minimum_number_of_videos.style.display = "block";
+                                        document.querySelector("label[for='id_min_num_videos_required']").classList.add("required");
+                                    } else {
+                                        minimum_number_of_videos.style.display = "none";
+                                        document.querySelector("label[for='id_min_num_videos_required']").classList.remove("required");
+                                    }
+                                }
+        
+                                profile_have_videos.addEventListener("change", toggleProfileHaveVideos);
+        
+                                toggleProfileHaveVideos();
+                            });
+        
+                        {% endif %}
+                    </script>
+                {% endblock %}
+            </div>
+        </form>
+    </div>
+{% endblock %}
+
+{% block footer %}
+    {{ block.super }}
+{% endblock %}
